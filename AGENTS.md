@@ -222,7 +222,8 @@ GitHub Actions workflows: `integration.yml` (test + build + SonarCloud + Dependa
 automerge), `quality.yaml` (Prettier + ESLint), `release-drafter.yml` (maintains the draft
 release), `release-monthly.yml` (publishes a patch draft monthly), `release.yml` (build
 artifact + Docker multi-arch push to `systemli/ticker-admin`).
-Docker: multi-stage build (node:24-alpine → nginx:stable-alpine). The image ships
+Docker: multi-stage build (node:24-alpine → nginxinc/nginx-unprivileged:stable-alpine, runs as
+uid 101 and listens on `NGINX_PORT`, default 8080). The image ships
 `docker/nginx.conf.template` to `/etc/nginx/templates/`, which the base image renders at start with
 `TICKER_API_URL` substituted, so the container serves the SPA and proxies `/api/` itself.
 
