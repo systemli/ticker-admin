@@ -1,7 +1,10 @@
 import { jwtDecode } from 'jwt-decode'
-import { JSX, ReactNode, createContext, useCallback, useMemo, useState } from 'react'
+import { JSX, ReactNode, createContext, useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router'
+import { UNAUTHORIZED_EVENT } from '../api/Api'
 import { login as loginApi } from '../api/Auth'
+import { clearDrafts } from '../lib/draft'
 
 export type Roles = 'user' | 'admin'
 
@@ -16,6 +19,7 @@ export interface IAuthContext {
   user?: User
   token: string
   error?: Error
+  returnTo: string
   login: (email: string, password: string) => void
   logout: () => void
 }
@@ -49,9 +53,13 @@ interface AuthState {
   token: string
   errorState: { error: Error; pathname: string } | undefined
   loading: boolean
+  returnTo: string
 }
 
 export function AuthProvider({ children }: Readonly<{ children: ReactNode }>): JSX.Element {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const location = useLocation()
   const [state, setState] = useState<AuthState>(() => {
     const init = loadAuthFromStorage()
     return {
@@ -59,10 +67,9 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>): J
       token: init.token,
       errorState: init.error ? { error: init.error, pathname: '' } : undefined,
       loading: false,
+      returnTo: location.pathname === '/login' ? '/' : location.pathname,
     }
   })
-  const navigate = useNavigate()
-  const location = useLocation()
 
   // Error is automatically cleared when the user navigates to a different page
   const error = state.errorState?.pathname === location.pathname ? state.errorState.error : undefined
@@ -76,7 +83,7 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>): J
           localStorage.setItem('token', response.token)
           const user = jwtDecode(response.token) as User
           setState(prev => ({ ...prev, user, token: response.token, loading: false }))
-          navigate('/')
+          navigate(state.returnTo)
         })
         .catch((error: Error) => {
           setState(prev => ({
@@ -86,14 +93,40 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>): J
           }))
         })
     },
-    [navigate, location.pathname]
+    [navigate, location.pathname, state.returnTo]
   )
 
   const logout = useCallback(() => {
     localStorage.removeItem('token')
-    setState(prev => ({ ...prev, user: undefined, token: '' }))
+    clearDrafts()
+    setState(prev => ({ ...prev, user: undefined, token: '', returnTo: '/' }))
     navigate('/login')
   }, [navigate])
+
+  useEffect(() => {
+    const handleUnauthorized = (event: Event) => {
+      // Ignore late responses to requests of a previous session
+      if (state.token === '' || (event as CustomEvent<string | null>).detail !== `Bearer ${state.token}`) {
+        return
+      }
+
+      // Another tab may have stored a new token already
+      if (localStorage.getItem('token') === state.token) {
+        localStorage.removeItem('token')
+      }
+      setState(prev => ({
+        ...prev,
+        user: undefined,
+        token: '',
+        errorState: { error: new Error(t('user.sessionExpired')), pathname: '/login' },
+        returnTo: location.pathname,
+      }))
+    }
+
+    window.addEventListener(UNAUTHORIZED_EVENT, handleUnauthorized)
+
+    return () => window.removeEventListener(UNAUTHORIZED_EVENT, handleUnauthorized)
+  }, [location.pathname, state.token, t])
 
   const memoedValue = useMemo(
     () => ({
@@ -101,10 +134,11 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>): J
       token: state.token,
       loading: state.loading,
       error,
+      returnTo: state.returnTo,
       login,
       logout,
     }),
-    [state.user, state.token, state.loading, error, login, logout]
+    [state.user, state.token, state.loading, state.returnTo, error, login, logout]
   )
 
   return <AuthContext.Provider value={memoedValue}>{children}</AuthContext.Provider>

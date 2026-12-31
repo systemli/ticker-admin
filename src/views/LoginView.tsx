@@ -15,7 +15,7 @@ interface FormValues {
 const LoginView: FC = () => {
   const { t } = useTranslation()
   const { getValues, handleSubmit, register, reset } = useForm<FormValues>()
-  const { login, error, user } = useAuth()
+  const { login, error, returnTo, user } = useAuth()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
@@ -25,7 +25,7 @@ const LoginView: FC = () => {
 
   useEffect(() => {
     if (user) {
-      navigate('/')
+      navigate(returnTo)
     } else {
       // We want to ensure logged out users will not have any caches stored
       queryClient.invalidateQueries()

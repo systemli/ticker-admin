@@ -177,6 +177,34 @@ describe('MessageForm', () => {
     await waitFor(() => expect(document.querySelector('img')).not.toBeInTheDocument())
   })
 
+  it('should restore the draft until the message is sent', async () => {
+    const first = renderWithProviders(component(ticker(true)))
+    fetchMock.mockResponseOnce(JSON.stringify({ status: 'success', data: { uploads: [{ id: 11, url: '/api/media/11.jpg' }] } }))
+    await userEvent.type(screen.getByRole('textbox'), 'Hello, World!')
+    await userEvent.upload(screen.getByLabelText('Upload', { selector: 'input' }), new File(['image'], 'image.jpg', { type: 'image/jpeg' }))
+    await waitFor(() => expect(document.querySelector('img')).toBeInTheDocument())
+    first.unmount()
+
+    const second = renderWithProviders(component(ticker(true)))
+    expect(screen.getByRole('textbox')).toHaveValue('Hello, World!')
+    expect(document.querySelector('img')).toHaveAttribute('src', '/api/media/11.jpg')
+
+    // Leaving the page while sending must not bring back the message that was sent
+    let respond: (body: string) => void = () => {}
+    fetchMock.mockResponseOnce(() => new Promise(resolve => (respond = resolve)))
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }))
+    expect(fetchMock).toHaveBeenLastCalledWith(
+      '/api/admin/tickers/1/messages',
+      expect.objectContaining({ body: JSON.stringify({ text: 'Hello, World!', attachments: [11] }) })
+    )
+    second.unmount()
+    respond(JSON.stringify({ status: 'success' }))
+    await waitFor(() => expect(sessionStorage).toHaveLength(0))
+
+    renderWithProviders(component(ticker(true)))
+    expect(screen.getByRole('textbox')).toHaveValue('')
+  })
+
   it('should render the component when ticker is inactive', async () => {
     renderWithProviders(component(ticker(false)))
 

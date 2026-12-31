@@ -307,6 +307,7 @@
     "questionPermanentDelete": "Êtes-vous sûr de vouloir supprimer l'utilisateur ? Cette action ne peut pas être annulée.",
     "repeatNewPassword": "Répéter le nouveau mot de passe",
     "repeatPassword": "Répéter le mot de passe",
+    "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
     "superAdmin": "Super Administrateur",
     "tickerLogin": "Connexion au Ticker",
     "update": "Mettre à jour l'utilisateur",

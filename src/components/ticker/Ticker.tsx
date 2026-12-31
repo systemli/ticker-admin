@@ -86,7 +86,7 @@ const Ticker: FC<Props> = ({ ticker, isLoading }) => {
         <Grid size={{ xs: 12 }}>
           <Card>
             <CardContent>
-              <MessageForm ticker={ticker} />
+              <MessageForm key={ticker.id} ticker={ticker} />
             </CardContent>
           </Card>
         </Grid>

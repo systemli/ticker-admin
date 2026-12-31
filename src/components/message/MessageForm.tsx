@@ -2,7 +2,7 @@ import { faPaperPlane } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Alert, Box, Button, FormGroup, Stack, TextField } from '@mui/material'
 import { useQueryClient } from '@tanstack/react-query'
-import { FC, KeyboardEvent, useRef, useState } from 'react'
+import { FC, KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { SubmitHandler, useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { handleApiCall } from '../../api/Api'
@@ -10,6 +10,7 @@ import { postMessageApi } from '../../api/Message'
 import { Ticker } from '../../api/Ticker'
 import useAuth from '../../contexts/useAuth'
 import useNotification from '../../contexts/useNotification'
+import { draftKey, loadDraft, saveDraft } from '../../lib/draft'
 import palette from '../../theme/palette'
 import AttachmentsPreview from './AttachmentsPreview'
 import { Emoji } from './Emoji'
@@ -29,6 +30,9 @@ interface FormValues {
 const MessageForm: FC<Props> = ({ ticker }) => {
   const { t } = useTranslation()
   const { createNotification } = useNotification()
+  const { token, user } = useAuth()
+  const key = draftKey(user?.id, ticker.id)
+  const [draft] = useState(() => loadDraft(key))
   const {
     formState: { errors },
     handleSubmit,
@@ -36,12 +40,11 @@ const MessageForm: FC<Props> = ({ ticker }) => {
     register,
     control,
     setValue,
-  } = useForm<FormValues>({ defaultValues: { message: '' }, mode: 'onSubmit' })
-  const { token } = useAuth()
+  } = useForm<FormValues>({ defaultValues: { message: draft.message }, mode: 'onSubmit' })
   const queryClient = useQueryClient()
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false)
   const [sendFailed, setSendFailed] = useState<boolean>(false)
-  const { attachments, addFiles, retry, remove, clear, hasFailed, isUploading } = useAttachments(ticker)
+  const { attachments, addFiles, retry, remove, clear, hasFailed, isUploading } = useAttachments(ticker, draft.uploads)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   /**
@@ -86,6 +89,8 @@ const MessageForm: FC<Props> = ({ ticker }) => {
     try {
       await handleApiCall(postMessageApi(token, ticker.id.toString(), data.message, uploads), {
         onSuccess: () => {
+          // The form may be gone already, when the user left the page while sending
+          saveDraft(key, { message: '', uploads: [] })
           // reset() alone changes the value too late for the field to shrink again
           setValue('message', '')
           reset(undefined, { keepValues: true })
@@ -103,6 +108,11 @@ const MessageForm: FC<Props> = ({ ticker }) => {
   }
 
   const message = useWatch({ control, name: 'message' })
+
+  useEffect(() => {
+    saveDraft(key, { message, uploads: attachments.flatMap(({ upload }) => upload ?? []) })
+  }, [attachments, key, message])
+
   const disabled = !ticker.active || isSubmitting
   const sendDisabled = disabled || hasFailed || isUploading
   const color = disabled ? palette.action.disabled : palette.primary['main']

@@ -307,6 +307,7 @@
     "questionPermanentDelete": "Are you sure to delete the user? This action cannot be undone.",
     "repeatNewPassword": "Repeat new Password",
     "repeatPassword": "Repeat Password",
+    "sessionExpired": "Your session has expired. Please log in again.",
     "superAdmin": "Super Admin",
     "tickerLogin": "Ticker Login",
     "update": "Update User",

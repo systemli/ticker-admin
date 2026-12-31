@@ -307,6 +307,7 @@
     "questionPermanentDelete": "Bist du sicher, dass du den Benutzer löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.",
     "repeatNewPassword": "Neues Passwort wiederholen",
     "repeatPassword": "Passwort wiederholen",
+    "sessionExpired": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
     "superAdmin": "Super-Admin",
     "tickerLogin": "Ticker-Anmeldung",
     "update": "Benutzer aktualisieren",
