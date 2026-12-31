@@ -45,6 +45,7 @@ describe('UserChangePasswordModalForm', () => {
         status: 'success',
       })
     )
+    fetchMock.mockResponseOnce(JSON.stringify({ code: 200, token: userToken }))
 
     await userEvent.type(screen.getByLabelText('Password *'), 'password')
     await userEvent.type(screen.getByLabelText('New Password'), 'newpassword')
@@ -52,7 +53,7 @@ describe('UserChangePasswordModalForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
     expect(onClose).toHaveBeenCalledTimes(1)
-    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(fetch).toHaveBeenCalledTimes(2)
     expect(fetch).toHaveBeenCalledWith('/api/admin/users/me', {
       body: '{"password":"password","newPassword":"newpassword","newPasswordValidate":"newpassword"}',
       headers: {

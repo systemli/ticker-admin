@@ -22,6 +22,7 @@ export interface IAuthContext {
   returnTo: string
   login: (email: string, password: string) => void
   logout: () => void
+  renewSession: (password: string) => Promise<void>
 }
 
 const AuthContext = createContext<IAuthContext | undefined>(undefined)
@@ -96,6 +97,24 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>): J
     [navigate, location.pathname, state.returnTo]
   )
 
+  // Changing the password ends all sessions of the user, including this one
+  const email = state.user?.email
+  const renewSession = useCallback(
+    async (password: string) => {
+      if (!email) return
+
+      try {
+        const { token } = await loginApi(email, password)
+        const user = jwtDecode(token) as User
+        localStorage.setItem('token', token)
+        setState(prev => ({ ...prev, user, token }))
+      } catch {
+        // The next request is rejected and leads to the login
+      }
+    },
+    [email]
+  )
+
   const logout = useCallback(() => {
     localStorage.removeItem('token')
     clearDrafts()
@@ -137,8 +156,9 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>): J
       returnTo: state.returnTo,
       login,
       logout,
+      renewSession,
     }),
-    [state.user, state.token, state.loading, state.returnTo, error, login, logout]
+    [state.user, state.token, state.loading, state.returnTo, error, login, logout, renewSession]
   )
 
   return <AuthContext.Provider value={memoedValue}>{children}</AuthContext.Provider>
