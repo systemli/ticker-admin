@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { throwOnError } from '../api/Api'
 import { GetTickersQueryParams, fetchTickersApi } from '../api/Ticker'
 
 interface Props {
@@ -9,7 +10,7 @@ interface Props {
 const useTickersQuery = ({ token, params }: Props) => {
   return useQuery({
     queryKey: ['tickers', params],
-    queryFn: () => fetchTickersApi(token, params),
+    queryFn: () => throwOnError(fetchTickersApi(token, params)),
     placeholderData: previousData => previousData,
   })
 }

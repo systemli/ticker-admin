@@ -5,6 +5,7 @@ import { Ticker } from '../../api/Ticker'
 import useAuth from '../../contexts/useAuth'
 import useMessagesQuery from '../../queries/useMessagesQuery'
 import ErrorView from '../../views/ErrorView'
+import RefreshAlert from '../common/RefreshAlert'
 import Loader from '../Loader'
 import Message from './Message'
 
@@ -15,7 +16,7 @@ interface Props {
 const MessageList: FC<Props> = ({ ticker }) => {
   const { t } = useTranslation()
   const { token } = useAuth()
-  const { data, fetchNextPage, isFetchingNextPage, hasNextPage, status } = useMessagesQuery({ token, ticker })
+  const { data, fetchNextPage, isFetchingNextPage, hasNextPage, isError, isPending } = useMessagesQuery({ token, ticker })
 
   useEffect(() => {
     let fetching = false
@@ -41,16 +42,17 @@ const MessageList: FC<Props> = ({ ticker }) => {
     }
   }, [fetchNextPage, hasNextPage])
 
-  if (status === 'pending') {
+  if (isPending) {
     return <Loader />
   }
 
-  if (status === 'error') {
+  if (!data) {
     return <ErrorView queryKey={['messages', ticker.id]}>{t('message.errorUnableToFetch')}</ErrorView>
   }
 
   return (
     <>
+      {isError ? <RefreshAlert queryKey={['messages', ticker.id]} /> : null}
       {data.pages.map(group => group.data?.messages.map(message => <Message key={message.id} message={message} />))}
       {isFetchingNextPage ? (
         <CircularProgress size="3rem" />

@@ -55,6 +55,7 @@
     "notFound": "Not found",
     "ohNo": "Oh no! An error occurred",
     "permissionDenied": "Permission denied",
+    "refreshFailed": "Could not refresh. You may see outdated content.",
     "somethingWentWrong": "Something went wrong"
   },
   "filter": {

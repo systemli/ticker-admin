@@ -31,7 +31,7 @@ const HomeView: FC = () => {
     )
   }
 
-  if (error) {
+  if (error && !data) {
     return (
       <Layout>
         <ErrorView queryKey={['tickers']}>

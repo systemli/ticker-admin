@@ -55,6 +55,7 @@
     "notFound": "Nicht gefunden",
     "ohNo": "Oh nein! Ein Fehler ist aufgetreten",
     "permissionDenied": "Zugriff verweigert",
+    "refreshFailed": "Aktualisierung fehlgeschlagen. Die Anzeige ist möglicherweise veraltet.",
     "somethingWentWrong": "Etwas ist schiefgelaufen"
   },
   "filter": {

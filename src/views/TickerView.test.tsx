@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import sign from 'jwt-encode'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { vi } from 'vitest'
@@ -17,7 +18,7 @@ describe('TickerView', function () {
         },
       },
     })
-    return render(
+    const view = render(
       <QueryClientProvider client={client}>
         <MemoryRouter initialEntries={['/ticker/1']}>
           <NotificationProvider>
@@ -30,6 +31,8 @@ describe('TickerView', function () {
         </MemoryRouter>
       </QueryClientProvider>
     )
+
+    return { ...view, client }
   }
 
   beforeEach(() => {
@@ -55,7 +58,34 @@ describe('TickerView', function () {
     expect(fetchMock).toHaveBeenCalledTimes(1)
 
     expect(screen.getByText(/loading/i)).toBeInTheDocument()
+    expect(await screen.findByText('Unable to fetch tickers from server.')).toBeInTheDocument()
+  })
+
+  it('should render not found when the API does not know the ticker', async function () {
+    fetchMock.mockResponseOnce(JSON.stringify({ status: 'error', error: { code: 1001, message: 'ticker not found' } }), { status: 404 })
+
+    setup()
+
     expect(await screen.findByText('Ticker not found.')).toBeInTheDocument()
+  })
+
+  it('should keep the draft and messages when a refresh fails', async function () {
+    const ticker = { id: 1, title: 'Ticker Title', active: true, websites: [], mastodon: {}, telegram: {}, bluesky: {}, signalGroup: {} }
+    const message = { id: 1, ticker: 1, text: 'Published message', createdAt: new Date(), attachments: [] }
+    fetchMock.mockResponse(async (req: Request) =>
+      JSON.stringify({ status: 'success', data: req.url.includes('/messages') ? { messages: [message] } : { ticker } })
+    )
+    const { client } = setup()
+
+    expect(await screen.findByText('Published message')).toBeInTheDocument()
+    await userEvent.type(screen.getByRole('textbox'), 'My draft')
+
+    fetchMock.mockResponse('<html>Bad Gateway</html>', { status: 502 })
+    await act(() => client.invalidateQueries())
+
+    expect(await screen.findAllByText('Could not refresh. You may see outdated content.')).toHaveLength(2)
+    expect(screen.getByRole('textbox')).toHaveValue('My draft')
+    expect(screen.getByText('Published message')).toBeInTheDocument()
   })
 
   it('should render the ticker', async function () {
