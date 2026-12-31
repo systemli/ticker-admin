@@ -26,8 +26,8 @@ const Ticker: FC<Props> = ({ ticker, isLoading }) => {
 
   const headline = () => (
     <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
-      <Typography component="h2" gutterBottom variant="h3">
-        {t('title.ticker')}
+      <Typography component="h2" gutterBottom sx={{ minWidth: 0, mr: 2, overflowWrap: 'anywhere' }} variant="h3">
+        {ticker?.title ?? t('title.ticker')}
       </Typography>
       <Tooltip title={t('tickers.configure')}>
         <Button
