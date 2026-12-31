@@ -2,7 +2,7 @@ import { faPaperPlane } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Box, Button, FormGroup, Stack, TextField } from '@mui/material'
 import { useQueryClient } from '@tanstack/react-query'
-import { FC, useCallback, useEffect, useState } from 'react'
+import { FC, useCallback, useEffect, useRef, useState } from 'react'
 import { SubmitHandler, useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { handleApiCall } from '../../api/Api'
@@ -41,6 +41,7 @@ const MessageForm: FC<Props> = ({ ticker }) => {
   const queryClient = useQueryClient()
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false)
   const [attachments, setAttachments] = useState<Upload[]>([])
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   /**
    * Calculates the maximum length of a message based on the given ticker's configuration.
@@ -70,7 +71,17 @@ const MessageForm: FC<Props> = ({ ticker }) => {
   }, [])
 
   const onSelectEmoji = (emoji: Emoji) => {
-    setValue('message', message.toString() + emoji.native + ' ')
+    const textarea = textareaRef.current
+    if (!textarea) return
+
+    const { value, selectionStart, selectionEnd } = textarea
+    const after = value.slice(selectionEnd)
+    const inserted = emoji.native + (/^\s/.test(after) ? '' : ' ')
+    const cursor = selectionStart + inserted.length
+
+    setValue('message', value.slice(0, selectionStart) + inserted + after)
+    textarea.setSelectionRange(cursor, cursor)
+    textarea.focus()
   }
 
   const onSubmit: SubmitHandler<FormValues> = async data => {
@@ -123,6 +134,7 @@ const MessageForm: FC<Props> = ({ ticker }) => {
             autoComplete="off"
             color={errors.message ? 'error' : 'primary'}
             error={!!errors.message}
+            inputRef={textareaRef}
             helperText={
               errors.message?.type === 'maxLength' ? t('message.errorTooLong') : errors.message?.type === 'required' ? t('message.errorRequired') : null
             }
