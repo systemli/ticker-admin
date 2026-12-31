@@ -55,7 +55,7 @@ const SignalGroupCard: FC<Props> = ({ ticker }) => {
   const handleToggle = () => {
     setSubmittingToggle(true)
 
-    handleApiCall(putTickerSignalGroupApi(token, { active: !signalGroup.active }, ticker), {
+    void handleApiCall(putTickerSignalGroupApi(token, { active: !signalGroup.active }, ticker), {
       onSuccess: () => {
         invalidateTicker(queryClient, ticker.id)
         createNotification({ content: t(signalGroup.active ? 'integrations.signal.disabled' : 'integrations.signal.enabled'), severity: 'success' })
@@ -66,9 +66,9 @@ const SignalGroupCard: FC<Props> = ({ ticker }) => {
       onFailure: error => {
         createNotification({ content: error, severity: 'error' })
       },
+    }).finally(() => {
+      setSubmittingToggle(false)
     })
-
-    setSubmittingToggle(false)
   }
 
   const handleDelete = () => {

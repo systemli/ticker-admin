@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Ticker } from '../../api/Ticker'
 import { renderWithProviders, setMockToken, userToken } from '../../tests/utils'
@@ -91,6 +91,20 @@ describe('SignalGroupCard', () => {
       },
       method: 'delete',
     })
+  })
+
+  it('should keep the toggle disabled until the request is finished', async () => {
+    renderWithProviders(component({ ticker: ticker({ active: true, connected: true }) }))
+
+    let resolve: (body: string) => void = () => {}
+    fetchMock.mockResponseOnce(() => new Promise<string>(r => (resolve = r)))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Disable' }))
+    expect(screen.getByRole('button', { name: 'Disable' })).toBeDisabled()
+
+    resolve(JSON.stringify({ status: 'success' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Disable' })).toBeEnabled())
+    expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
   it('should render Enable button when connected but inactive', () => {
