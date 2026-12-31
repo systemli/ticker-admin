@@ -27,7 +27,6 @@ const UserChangePasswordForm: FC<Props> = ({ id, onClose, setSubmitting }) => {
     handleSubmit,
     setError,
     formState: { errors },
-    watch,
   } = useForm<FormValues>()
   const { token } = useAuth()
 
@@ -59,8 +58,6 @@ const UserChangePasswordForm: FC<Props> = ({ id, onClose, setSubmitting }) => {
     }
   }
 
-  const newPassword = watch('newPassword', '')
-
   return (
     <form id={id} onSubmit={handleSubmit(onSubmit)}>
       <Grid columnSpacing={{ xs: 1, sm: 2, md: 3 }} container rowSpacing={1}>
@@ -88,7 +85,7 @@ const UserChangePasswordForm: FC<Props> = ({ id, onClose, setSubmitting }) => {
               error={errors.newPasswordValidate !== undefined}
               margin="dense"
               {...register('newPasswordValidate', {
-                validate: value => value === newPassword || t('user.errorPasswordMatch'),
+                validate: (value, formValues) => value === formValues.newPassword || t('user.errorPasswordMatch'),
               })}
               autoComplete="new-password"
               helperText={errors.newPasswordValidate?.message}
