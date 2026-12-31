@@ -28,7 +28,7 @@ const UserChangePasswordForm: FC<Props> = ({ id, onClose, setSubmitting }) => {
     setError,
     formState: { errors },
   } = useForm<FormValues>()
-  const { token } = useAuth()
+  const { renewSession, token } = useAuth()
 
   const onSubmit: SubmitHandler<FormValues> = async data => {
     setSubmitting(true)
@@ -36,6 +36,7 @@ const UserChangePasswordForm: FC<Props> = ({ id, onClose, setSubmitting }) => {
     try {
       await handleApiCall(putMeApi(token, data), {
         onSuccess: () => {
+          void renewSession(data.newPassword)
           createNotification({ content: t('user.passwordUpdated'), severity: 'success' })
           onClose()
         },

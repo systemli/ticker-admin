@@ -1,6 +1,6 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { adminToken, renderWithProviders, setMockToken } from '../../tests/utils'
+import { adminToken, renderWithProviders, setMockToken, userToken } from '../../tests/utils'
 import UserChangePasswordForm from './UserChangePasswordForm'
 
 describe('UserChangePasswordForm', () => {
@@ -35,12 +35,18 @@ describe('UserChangePasswordForm', () => {
     await userEvent.type(screen.getByLabelText('Repeat new Password *'), 'newpassword10')
 
     fetchMock.mockResponseOnce(JSON.stringify({ status: 'success' }))
+    fetchMock.mockResponseOnce(JSON.stringify({ code: 200, token: userToken }))
 
     await userEvent.click(screen.getByRole('button', { name: 'Submit' }))
 
     expect(onClose).toHaveBeenCalledTimes(1)
     expect(setSubmitting).toHaveBeenCalledTimes(2)
-    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(fetchMock).toHaveBeenLastCalledWith(
+      '/api/admin/login',
+      expect.objectContaining({ body: JSON.stringify({ username: 'admin@example.org', password: 'newpassword10' }) })
+    )
+    await waitFor(() => expect(localStorage.setItem).toHaveBeenCalledWith('token', userToken))
     expect(fetchMock).toHaveBeenCalledWith('/api/admin/users/me', {
       headers: {
         Accept: 'application/json',
