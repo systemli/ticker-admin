@@ -40,9 +40,9 @@ const TickerUsersForm: FC<Props> = ({ onSubmit, ticker, defaultValue }) => {
   }
 
   const updateTickerUsers: SubmitHandler<FormValues> = () => {
-    handleApiCall(putTickerUsersApi(token, ticker, users), {
+    void handleApiCall(putTickerUsersApi(token, ticker, users), {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ['tickerUsers', ticker.id] })
+        void queryClient.invalidateQueries({ queryKey: ['tickerUsers', ticker.id] })
         createNotification({ content: t('user.updatedMultiple'), severity: 'success' })
         onSubmit()
       },
@@ -56,7 +56,7 @@ const TickerUsersForm: FC<Props> = ({ onSubmit, ticker, defaultValue }) => {
   }
 
   useEffect(() => {
-    handleApiCall(fetchUsersApi(token), {
+    void handleApiCall(fetchUsersApi(token), {
       onSuccess: response => {
         const users = response.data?.users
         if (!users) {

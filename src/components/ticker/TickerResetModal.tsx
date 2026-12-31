@@ -21,10 +21,10 @@ const TickerResetModal: FC<Props> = ({ onClose, open, ticker }) => {
   const queryClient = useQueryClient()
 
   const handleReset = useCallback(() => {
-    handleApiCall(putTickerResetApi(token, ticker), {
+    void handleApiCall(putTickerResetApi(token, ticker), {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ['messages', ticker.id] })
-        queryClient.invalidateQueries({ queryKey: ['tickerUsers', ticker.id] })
+        void queryClient.invalidateQueries({ queryKey: ['messages', ticker.id] })
+        void queryClient.invalidateQueries({ queryKey: ['tickerUsers', ticker.id] })
         invalidateTicker(queryClient, ticker.id)
         createNotification({ content: t('tickers.reseted'), severity: 'success' })
         onClose()

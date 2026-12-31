@@ -25,7 +25,7 @@ const LoginView: FC = () => {
 
   useEffect(() => {
     if (user) {
-      navigate(returnTo)
+      void navigate(returnTo)
     } else {
       // The next user must not see the data of the previous one. Queries still in use, like the
       // features, can only be invalidated.

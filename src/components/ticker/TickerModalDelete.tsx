@@ -20,9 +20,9 @@ const TickerModalDelete: FC<Props> = ({ open, onClose, ticker }) => {
   const queryClient = useQueryClient()
 
   const handleDelete = useCallback(() => {
-    handleApiCall(deleteTickerApi(token, ticker), {
+    void handleApiCall(deleteTickerApi(token, ticker), {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ['tickers'] })
+        void queryClient.invalidateQueries({ queryKey: ['tickers'] })
         createNotification({ content: t('tickers.deleted'), severity: 'success' })
       },
       onError: () => {

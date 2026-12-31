@@ -30,9 +30,9 @@ function useSettingsFormSubmit<TFormData>({
 
   const onSubmit = (data: TFormData) => {
     setSubmitting(true)
-    handleApiCall(putApi(token, data), {
+    void handleApiCall(putApi(token, data), {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: [queryKey] })
+        void queryClient.invalidateQueries({ queryKey: [queryKey] })
         onSaved?.()
         createNotification({ content: t(successMessage), severity: 'success' })
         callback()

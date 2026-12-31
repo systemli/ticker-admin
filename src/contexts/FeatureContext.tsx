@@ -37,7 +37,7 @@ export function FeatureProvider({ children }: Readonly<{ children: ReactNode }>)
         return
       }
 
-      fetchFeaturesApi(authToken).then((result: ApiResponse<{ features: Features }>) => {
+      void fetchFeaturesApi(authToken).then((result: ApiResponse<{ features: Features }>) => {
         if (result.status === 'error') {
           setState({ features: initialFeatures, loading: false, error: result.error?.message ?? 'Unknown error' })
         } else if (result.data) {

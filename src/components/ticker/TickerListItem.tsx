@@ -31,7 +31,7 @@ const TickerListItem: FC<Props> = ({ ticker }: Props) => {
   }
 
   const handleUse = () => {
-    navigate(`/ticker/${ticker.id}`)
+    void navigate(`/ticker/${ticker.id}`)
   }
 
   const origins = ticker.websites.length > 0 ? ticker.websites.map(website => website.origin).join(', ') : t('integrations.website.noOrigins')

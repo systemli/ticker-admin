@@ -28,7 +28,7 @@ const MastodonForm: FC<Props> = ({ callback, ticker }) => {
   const queryClient = useQueryClient()
 
   const onSubmit: SubmitHandler<TickerMastodonFormData> = data => {
-    handleApiCall(putTickerMastodonApi(token, data, ticker), {
+    void handleApiCall(putTickerMastodonApi(token, data, ticker), {
       onSuccess: () => {
         invalidateTicker(queryClient, ticker.id)
         createNotification({ content: t('integrations.mastodon.updated'), severity: 'success' })

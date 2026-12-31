@@ -33,7 +33,7 @@ const TelegramForm: FC<Props> = ({ callback, ticker }) => {
   const queryClient = useQueryClient()
 
   const onSubmit: SubmitHandler<FormValues> = data => {
-    handleApiCall(putTickerTelegramApi(token, data, ticker), {
+    void handleApiCall(putTickerTelegramApi(token, data, ticker), {
       onSuccess: () => {
         invalidateTicker(queryClient, ticker.id)
         createNotification({ content: t('integrations.telegram.updated'), severity: 'success' })

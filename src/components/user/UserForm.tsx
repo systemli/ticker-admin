@@ -60,7 +60,7 @@ const UserForm: FC<Props> = ({ id, user, callback, setSubmitting }) => {
     try {
       await handleApiCall(apiCall, {
         onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: ['users'] })
+          void queryClient.invalidateQueries({ queryKey: ['users'] })
           createNotification({ content: t(user ? 'user.updated' : 'user.created'), severity: 'success' })
           callback()
         },
