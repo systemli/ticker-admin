@@ -14,6 +14,7 @@
     "menu": "Menü",
     "reload": "Neu laden",
     "reset": "Zurücksetzen",
+    "retry": "Wiederholen",
     "save": "Speichern",
     "send": "Senden",
     "upload": "Hochladen",
@@ -180,6 +181,7 @@
     "errorTitleShort": "Der Titel ist zu kurz",
     "errorTooLong": "Die Nachricht ist zu lang.",
     "errorUnableToFetch": "Nachrichten konnten nicht vom Server abgerufen werden.",
+    "errorUpload": "Ein Bild konnte nicht hochgeladen werden. Wiederhole den Upload oder entferne das Bild, um die Nachricht zu senden. Unterstützt werden JPEG, PNG und GIF.",
     "loadMore": "Mehr laden",
     "posted": "Nachricht erfolgreich veröffentlicht",
     "questionDelete": "Bist du sicher, dass du die Nachricht löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.",
@@ -187,6 +189,7 @@
     "reload": "Nachrichten neu laden",
     "sending": "Wird gesendet…",
     "titleRequired": "Titel ist erforderlich",
+    "uploading": "Lädt hoch…",
     "writeActive": "Nachricht schreiben",
     "writeInactive": "Du kannst keine Nachrichten an inaktive Ticker senden."
   },

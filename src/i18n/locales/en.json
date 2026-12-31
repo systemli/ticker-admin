@@ -14,6 +14,7 @@
     "menu": "Menu",
     "reload": "Reload",
     "reset": "Reset",
+    "retry": "Retry",
     "save": "Save",
     "send": "Send",
     "upload": "Upload",
@@ -180,6 +181,7 @@
     "errorTitleShort": "Title is too short",
     "errorTooLong": "The message is too long.",
     "errorUnableToFetch": "Unable to fetch messages from server.",
+    "errorUpload": "An image could not be uploaded. Retry or remove it to send the message. JPEG, PNG and GIF images are supported.",
     "loadMore": "Load More",
     "posted": "Message successfully posted",
     "questionDelete": "Are you sure to delete the message? This action cannot be undone.",
@@ -187,6 +189,7 @@
     "reload": "Reload Messages",
     "sending": "Sending…",
     "titleRequired": "Title is required",
+    "uploading": "Uploading…",
     "writeActive": "Write a message",
     "writeInactive": "You can't post messages to inactive tickers."
   },

@@ -2,13 +2,12 @@ import { faPaperPlane } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Alert, Box, Button, FormGroup, Stack, TextField } from '@mui/material'
 import { useQueryClient } from '@tanstack/react-query'
-import { FC, useCallback, useRef, useState } from 'react'
+import { FC, useRef, useState } from 'react'
 import { SubmitHandler, useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { handleApiCall } from '../../api/Api'
 import { postMessageApi } from '../../api/Message'
 import { Ticker } from '../../api/Ticker'
-import { Upload } from '../../api/Upload'
 import useAuth from '../../contexts/useAuth'
 import useNotification from '../../contexts/useNotification'
 import palette from '../../theme/palette'
@@ -17,6 +16,7 @@ import { Emoji } from './Emoji'
 import EmojiPicker from './EmojiPicker'
 import MessageFormCounter from './MessageFormCounter'
 import UploadButton from './UploadButton'
+import useAttachments from './useAttachments'
 
 interface Props {
   ticker: Ticker
@@ -41,7 +41,7 @@ const MessageForm: FC<Props> = ({ ticker }) => {
   const queryClient = useQueryClient()
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false)
   const [sendFailed, setSendFailed] = useState<boolean>(false)
-  const [attachments, setAttachments] = useState<Upload[]>([])
+  const { attachments, addFiles, retry, remove, clear, hasFailed, isUploading } = useAttachments(ticker)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   /**
@@ -63,14 +63,6 @@ const MessageForm: FC<Props> = ({ ticker }) => {
     return 4096
   })(ticker)
 
-  const onUpload = useCallback((uploads: Upload[]) => {
-    setAttachments(prev => prev.concat(uploads))
-  }, [])
-
-  const onUploadDelete = useCallback((upload: Upload) => {
-    setAttachments(prev => prev.filter(attachment => attachment.id !== upload.id))
-  }, [])
-
   const onSelectEmoji = (emoji: Emoji) => {
     const textarea = textareaRef.current
     if (!textarea) return
@@ -89,9 +81,7 @@ const MessageForm: FC<Props> = ({ ticker }) => {
     setIsSubmitting(true)
     setSendFailed(false)
 
-    const uploads = attachments.map(upload => {
-      return upload.id
-    })
+    const uploads = attachments.flatMap(({ upload }) => (upload ? [upload.id] : []))
 
     try {
       await handleApiCall(postMessageApi(token, ticker.id.toString(), data.message, uploads), {
@@ -99,7 +89,7 @@ const MessageForm: FC<Props> = ({ ticker }) => {
           // reset() alone changes the value too late for the field to shrink again
           setValue('message', '')
           reset(undefined, { keepValues: true })
-          setAttachments([])
+          clear()
           createNotification({ content: t('message.posted'), severity: 'success' })
         },
         onError: () => setSendFailed(true),
@@ -148,26 +138,31 @@ const MessageForm: FC<Props> = ({ ticker }) => {
             {t('message.errorNotConfirmed')}
           </Alert>
         ) : null}
+        {hasFailed ? (
+          <Alert severity="error" sx={{ mb: 1 }}>
+            {t('message.errorUpload')}
+          </Alert>
+        ) : null}
         <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
           <Box sx={{ display: 'flex' }}>
             <Button
-              disabled={disabled}
-              loading={isSubmitting}
+              disabled={disabled || hasFailed}
+              loading={isSubmitting || isUploading}
               loadingPosition="start"
               startIcon={<FontAwesomeIcon icon={faPaperPlane} />}
-              sx={{ mr: 1 }}
+              sx={{ mr: 1, whiteSpace: 'nowrap' }}
               type="submit"
               variant="contained"
             >
-              {t(isSubmitting ? 'message.sending' : 'action.send')}
+              {t(isSubmitting ? 'message.sending' : isUploading ? 'message.uploading' : 'action.send')}
             </Button>
             <EmojiPicker color={color} disabled={disabled} onChange={onSelectEmoji} />
-            <UploadButton color={color} disabled={disabled} onUpload={onUpload} ticker={ticker} />
+            <UploadButton color={color} disabled={disabled} onSelect={addFiles} />
           </Box>
           <MessageFormCounter letterCount={message?.length || 0} maxLength={maxLength} />
         </Stack>
         <Box>
-          <AttachmentsPreview attachments={attachments} onDelete={onUploadDelete} />
+          <AttachmentsPreview attachments={attachments} onDelete={remove} onRetry={retry} />
         </Box>
       </form>
     </Box>

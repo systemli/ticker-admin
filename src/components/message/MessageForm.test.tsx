@@ -122,6 +122,38 @@ describe('MessageForm', () => {
     expect(screen.getByText(`${expected.length}/4096`)).toBeInTheDocument()
   })
 
+  it('should wait for uploads and not send without a failed image', async () => {
+    renderWithProviders(component(ticker(true)))
+    await userEvent.type(screen.getByRole('textbox'), 'Hello, World!')
+
+    const responses: Array<(response: string) => void> = []
+    fetchMock.mockResponse(() => new Promise(resolve => responses.push(resolve)))
+    const files = ['first.jpg', 'second.jpg'].map(name => new File([name], name, { type: 'image/jpeg' }))
+    await userEvent.upload(screen.getByLabelText('Upload', { selector: 'input' }), files)
+
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(screen.getByRole('button', { name: /Uploading/ })).toBeDisabled()
+
+    // The second upload finishes first, the order of the images must not change
+    const upload = (id: number) => JSON.stringify({ status: 'success', data: { uploads: [{ id, url: `/api/media/${id}.jpg` }] } })
+    responses[1](upload(12))
+    responses[0](JSON.stringify({ status: 'error' }))
+    expect(await screen.findByText(/An image could not be uploaded/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    responses[2](upload(11))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled())
+
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }))
+    expect(fetchMock).toHaveBeenLastCalledWith(
+      '/api/admin/tickers/1/messages',
+      expect.objectContaining({ body: JSON.stringify({ text: 'Hello, World!', attachments: [11, 12] }) })
+    )
+    responses[3](JSON.stringify({ status: 'success' }))
+    await waitFor(() => expect(document.querySelector('img')).not.toBeInTheDocument())
+  })
+
   it('should render the component when ticker is inactive', async () => {
     renderWithProviders(component(ticker(false)))
 
