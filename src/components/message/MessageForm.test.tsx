@@ -2,7 +2,16 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Ticker } from '../../api/Ticker'
 import { renderWithProviders, setMockToken, userToken } from '../../tests/utils'
+import { Emoji } from './Emoji'
 import MessageForm from './MessageForm'
+
+vi.mock('./EmojiPicker', () => ({
+  default: ({ onChange }: { onChange: (emoji: Emoji) => void }) => (
+    <button onClick={() => onChange({ native: '😀' })} type="button">
+      Emoji
+    </button>
+  ),
+}))
 
 describe('MessageForm', () => {
   beforeEach(() => {
@@ -53,6 +62,26 @@ describe('MessageForm', () => {
       },
       method: 'post',
     })
+  })
+
+  it.each([
+    { name: 'at the start', start: 0, end: 0, expected: '😀 Hello World', cursor: 3 },
+    { name: 'at the cursor without doubling the space', start: 5, end: 5, expected: 'Hello😀 World', cursor: 7 },
+    { name: 'instead of the selection', start: 6, end: 11, expected: 'Hello 😀 ', cursor: 9 },
+    { name: 'at the end', start: 11, end: 11, expected: 'Hello World😀 ', cursor: 14 },
+  ])('should insert the emoji $name', async ({ start, end, expected, cursor }) => {
+    renderWithProviders(component(ticker(true)))
+
+    const textarea = screen.getByRole<HTMLTextAreaElement>('textbox')
+    await userEvent.type(textarea, 'Hello World')
+    textarea.setSelectionRange(start, end)
+    await userEvent.click(screen.getByRole('button', { name: 'Emoji' }))
+
+    expect(textarea).toHaveValue(expected)
+    expect(textarea.selectionStart).toBe(cursor)
+    expect(textarea.selectionEnd).toBe(cursor)
+    expect(textarea).toHaveFocus()
+    expect(screen.getByText(`${expected.length}/4096`)).toBeInTheDocument()
   })
 
   it('should render the component when ticker is inactive', async () => {
