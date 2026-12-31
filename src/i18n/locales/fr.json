@@ -14,6 +14,7 @@
     "menu": "Menu",
     "reload": "Recharger",
     "reset": "Réinitialiser",
+    "retry": "Réessayer",
     "save": "Enregistrer",
     "send": "Envoyer",
     "upload": "Téléverser",
@@ -180,6 +181,7 @@
     "errorTitleShort": "Le titre est trop court",
     "errorTooLong": "Le message est trop long.",
     "errorUnableToFetch": "Impossible de récupérer les messages depuis le serveur.",
+    "errorUpload": "Une image n'a pas pu être téléversée. Réessayez ou retirez-la pour envoyer le message. Les formats JPEG, PNG et GIF sont pris en charge.",
     "loadMore": "Charger Plus",
     "posted": "Message publié avec succès",
     "questionDelete": "Êtes-vous sûr de vouloir supprimer le message ? Cette action ne peut pas être annulée.",
@@ -187,6 +189,7 @@
     "reload": "Recharger les messages",
     "sending": "Envoi…",
     "titleRequired": "Le titre est requis",
+    "uploading": "Téléversement…",
     "writeActive": "Rédiger un message",
     "writeInactive": "Vous ne pouvez pas publier de messages sur les Tickers inactifs."
   },
