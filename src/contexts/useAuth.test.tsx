@@ -2,6 +2,8 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import sign from 'jwt-encode'
 import { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router'
+import { apiClient, apiHeaders } from '../api/Api'
+import { saveDraft } from '../lib/draft'
 import { AuthProvider, Roles } from './AuthContext'
 import useAuth from './useAuth'
 
@@ -147,5 +149,39 @@ describe('useAuth', () => {
       expect(result.current.user).toEqual(undefined)
       expect(result.current.token).toEqual('')
     })
+  })
+
+  it('ends the session only when the current token is rejected', async () => {
+    vi.mocked(localStorage.getItem).mockReturnValue(token)
+    saveDraft('draft:1:1', { message: 'Hello', uploads: [] })
+    const { result } = renderHook(() => useAuth(), {
+      wrapper: ({ children }) => (
+        <MemoryRouter initialEntries={['/ticker/1']}>
+          <AuthProvider>{children}</AuthProvider>
+        </MemoryRouter>
+      ),
+    })
+    fetchMock.mockResponse(JSON.stringify({ status: 'error', error: { code: 1002, message: 'unauthorized' } }), { status: 401 })
+
+    await act(() => apiClient('/api/admin/features', { headers: apiHeaders('previous token') }))
+    expect(result.current.token).toEqual(token)
+
+    await act(() => apiClient('/api/admin/features', { headers: apiHeaders(token) }))
+    expect(result.current.user).toBeUndefined()
+    expect(result.current.token).toEqual('')
+    expect(result.current.returnTo).toEqual('/ticker/1')
+    expect(localStorage.removeItem).toHaveBeenCalledWith('token')
+    expect(sessionStorage).toHaveLength(1)
+  })
+
+  it('removes drafts on logout', async () => {
+    vi.mocked(localStorage.getItem).mockReturnValue(token)
+    saveDraft('draft:1:1', { message: 'Hello', uploads: [] })
+    const { result } = renderHook(() => useAuth(), { wrapper: createWrapper() })
+
+    act(() => result.current.logout())
+
+    expect(result.current.returnTo).toEqual('/')
+    expect(sessionStorage).toHaveLength(0)
   })
 })

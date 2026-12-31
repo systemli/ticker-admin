@@ -32,9 +32,16 @@ function parseApiError(body: string): ApiResponse<never>['error'] {
   }
 }
 
+export const UNAUTHORIZED_EVENT = 'ticker:unauthorized'
+
 export async function apiClient<T>(url: string, options: RequestInit = {}): Promise<ApiResponse<T>> {
   try {
     const response = await fetch(url, options)
+
+    if (response.status === 401) {
+      // Tells the AuthProvider which token has been rejected
+      window.dispatchEvent(new CustomEvent(UNAUTHORIZED_EVENT, { detail: new Headers(options.headers).get('Authorization') }))
+    }
 
     if (!response.ok) {
       const message = await response.text()

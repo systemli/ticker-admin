@@ -38,6 +38,7 @@ Object.defineProperty(window, 'localStorage', {
 beforeEach(() => {
   vi.clearAllMocks()
   mockLocalStorage.getItem = vi.fn(() => null)
+  sessionStorage.clear()
 })
 
 // Helper function to set localStorage token for tests

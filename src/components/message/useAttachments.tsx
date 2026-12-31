@@ -11,10 +11,12 @@ export interface Attachment {
   upload?: Upload
 }
 
-const useAttachments = (ticker: Ticker) => {
+const useAttachments = (ticker: Ticker, initialUploads: Upload[]) => {
   const { token } = useAuth()
   const nextKey = useRef(0)
-  const [attachments, setAttachments] = useState<Attachment[]>([])
+  const [attachments, setAttachments] = useState<Attachment[]>(() =>
+    initialUploads.map(upload => ({ key: `upload-${upload.id}`, name: '', failed: false, upload }))
+  )
 
   const update = (key: string, changes: Partial<Attachment>) => {
     setAttachments(prev => prev.map(attachment => (attachment.key === key ? { ...attachment, ...changes } : attachment)))
