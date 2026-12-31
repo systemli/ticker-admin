@@ -66,7 +66,7 @@ const Modal: FC<Props> = ({
           </Box>
         )}
         {onDangerAction && dangerActionButtonText && (
-          <Button color="error" onClick={onDangerAction} variant="contained">
+          <Button color="error" loading={submitting} onClick={onDangerAction} variant="contained">
             {dangerActionButtonText}
           </Button>
         )}

@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/dom'
+import { screen, waitFor } from '@testing-library/dom'
 import userEvent from '@testing-library/user-event'
 import { Message } from '../../api/Message'
 import { renderWithProviders, setMockToken, userToken } from '../../tests/utils'
@@ -49,6 +49,22 @@ describe('MessageModalDelete', () => {
       },
       method: 'delete',
     })
+  })
+
+  it('should not send a second request while deleting', async () => {
+    renderWithProviders(component(true))
+
+    let respond: (body: string) => void = () => {}
+    fetchMock.mockResponseOnce(() => new Promise(resolve => (respond = resolve)))
+
+    const button = screen.getByRole('button', { name: 'Delete' })
+    await userEvent.dblClick(button)
+
+    expect(button).toBeDisabled()
+    expect(fetch).toHaveBeenCalledTimes(1)
+
+    respond(JSON.stringify({ status: 'error' }))
+    await waitFor(() => expect(button).toBeEnabled())
   })
 
   it('should fail when response is not success', async () => {
