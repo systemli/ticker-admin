@@ -83,7 +83,7 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>): J
           localStorage.setItem('token', response.token)
           const user = jwtDecode(response.token) as User
           setState(prev => ({ ...prev, user, token: response.token, loading: false }))
-          navigate(state.returnTo)
+          void navigate(state.returnTo)
         })
         .catch((error: Error) => {
           setState(prev => ({
