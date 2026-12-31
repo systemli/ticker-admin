@@ -174,7 +174,7 @@
   "message": {
     "deleted": "Nachricht erfolgreich gelöscht",
     "errorFailedToDelete": "Nachricht konnte nicht gelöscht werden",
-    "errorFailedToPost": "Nachricht konnte nicht gesendet werden",
+    "errorNotConfirmed": "Es konnte nicht bestätigt werden, dass die Nachricht gesendet wurde. Prüfe die Nachrichten und Kanäle, bevor du sie erneut sendest.",
     "errorRequired": "Die Nachricht ist erforderlich.",
     "errorTitleLong": "Der Titel ist zu lang",
     "errorTitleShort": "Der Titel ist zu kurz",
@@ -185,6 +185,7 @@
     "questionDelete": "Bist du sicher, dass du die Nachricht löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.",
     "delete": "Nachricht löschen",
     "reload": "Nachrichten neu laden",
+    "sending": "Wird gesendet…",
     "titleRequired": "Titel ist erforderlich",
     "writeActive": "Nachricht schreiben",
     "writeInactive": "Du kannst keine Nachrichten an inaktive Ticker senden."

@@ -174,7 +174,7 @@
   "message": {
     "deleted": "Message successfully deleted",
     "errorFailedToDelete": "Failed to delete message",
-    "errorFailedToPost": "Failed to post message",
+    "errorNotConfirmed": "Could not confirm that the message was sent. Check the messages and channels before sending it again.",
     "errorRequired": "The message is required.",
     "errorTitleLong": "Title is too long",
     "errorTitleShort": "Title is too short",
@@ -185,6 +185,7 @@
     "questionDelete": "Are you sure to delete the message? This action cannot be undone.",
     "delete": "Delete Message",
     "reload": "Reload Messages",
+    "sending": "Sending…",
     "titleRequired": "Title is required",
     "writeActive": "Write a message",
     "writeInactive": "You can't post messages to inactive tickers."

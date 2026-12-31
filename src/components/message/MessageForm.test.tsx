@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Ticker } from '../../api/Ticker'
 import { renderWithProviders, setMockToken, userToken } from '../../tests/utils'
@@ -61,7 +61,45 @@ describe('MessageForm', () => {
         'Content-Type': 'application/json',
       },
       method: 'post',
+      signal: expect.any(AbortSignal),
     })
+    await waitFor(() => expect(screen.getByRole('textbox')).toHaveValue(''))
+  })
+
+  it.each([
+    { name: 'the API returns an error', body: JSON.stringify({ status: 'error', error: { code: 1000, message: 'error' } }), status: 400 },
+    { name: 'a proxy returns an error', body: '<html>Bad Gateway</html>', status: 502 },
+  ])('should keep the text when $name', async ({ body, status }) => {
+    renderWithProviders(component(ticker(true)))
+
+    fetchMock.mockResponseOnce(body, { status })
+    await userEvent.type(screen.getByRole('textbox'), 'Hello, World!')
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }))
+
+    expect(await screen.findByText(/Could not confirm that the message was sent/)).toBeInTheDocument()
+    expect(screen.getByRole('textbox')).toHaveValue('Hello, World!')
+
+    fetchMock.mockResponseOnce(JSON.stringify({ status: 'success' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }))
+
+    await waitFor(() => expect(screen.getByRole('textbox')).toHaveValue(''))
+    expect(screen.queryByText(/Could not confirm that the message was sent/)).not.toBeInTheDocument()
+  })
+
+  it('should show that the message is being sent', async () => {
+    renderWithProviders(component(ticker(true)))
+
+    let respond: (body: string) => void = () => {}
+    fetchMock.mockResponseOnce(() => new Promise(resolve => (respond = resolve)))
+    await userEvent.type(screen.getByRole('textbox'), 'Hello, World!')
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }))
+
+    expect(screen.getByRole('button', { name: /Sending/ })).toBeDisabled()
+    expect(screen.getByRole('textbox')).toHaveAttribute('readonly')
+
+    respond(JSON.stringify({ status: 'success' }))
+    expect(await screen.findByRole('button', { name: 'Send' })).toBeEnabled()
+    expect(screen.getByRole('textbox')).not.toHaveAttribute('readonly')
   })
 
   it.each([
@@ -88,6 +126,7 @@ describe('MessageForm', () => {
     renderWithProviders(component(ticker(false)))
 
     expect(screen.getByRole('textbox')).toBeDisabled()
+    expect(screen.getByRole('textbox')).toHaveAttribute('placeholder', "You can't post messages to inactive tickers.")
     expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled()
   })
 

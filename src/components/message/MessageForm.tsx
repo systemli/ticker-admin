@@ -1,8 +1,8 @@
 import { faPaperPlane } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { Box, Button, FormGroup, Stack, TextField } from '@mui/material'
+import { Alert, Box, Button, FormGroup, Stack, TextField } from '@mui/material'
 import { useQueryClient } from '@tanstack/react-query'
-import { FC, useCallback, useEffect, useRef, useState } from 'react'
+import { FC, useCallback, useRef, useState } from 'react'
 import { SubmitHandler, useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { handleApiCall } from '../../api/Api'
@@ -30,16 +30,17 @@ const MessageForm: FC<Props> = ({ ticker }) => {
   const { t } = useTranslation()
   const { createNotification } = useNotification()
   const {
-    formState: { isSubmitSuccessful, errors },
+    formState: { errors },
     handleSubmit,
     reset,
     register,
     control,
     setValue,
-  } = useForm<FormValues>({ mode: 'onSubmit' })
+  } = useForm<FormValues>({ defaultValues: { message: '' }, mode: 'onSubmit' })
   const { token } = useAuth()
   const queryClient = useQueryClient()
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false)
+  const [sendFailed, setSendFailed] = useState<boolean>(false)
   const [attachments, setAttachments] = useState<Upload[]>([])
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
@@ -86,6 +87,7 @@ const MessageForm: FC<Props> = ({ ticker }) => {
 
   const onSubmit: SubmitHandler<FormValues> = async data => {
     setIsSubmitting(true)
+    setSendFailed(false)
 
     const uploads = attachments.map(upload => {
       return upload.id
@@ -94,32 +96,26 @@ const MessageForm: FC<Props> = ({ ticker }) => {
     try {
       await handleApiCall(postMessageApi(token, ticker.id.toString(), data.message, uploads), {
         onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: ['messages', ticker.id] })
+          // reset() alone changes the value too late for the field to shrink again
+          setValue('message', '')
+          reset(undefined, { keepValues: true })
           setAttachments([])
           createNotification({ content: t('message.posted'), severity: 'success' })
         },
-        onError: () => {
-          createNotification({ content: t('message.errorFailedToPost'), severity: 'error' })
-        },
-        onFailure: () => {
-          createNotification({ content: t('message.errorFailedToPost'), severity: 'error' })
-        },
+        onError: () => setSendFailed(true),
+        onFailure: () => setSendFailed(true),
       })
     } finally {
       setIsSubmitting(false)
+      // Also after an error, as the message may have been published nevertheless
+      void queryClient.invalidateQueries({ queryKey: ['messages', ticker.id] })
     }
   }
-
-  useEffect(() => {
-    reset({
-      message: '',
-    })
-  }, [isSubmitSuccessful, reset])
 
   const message = useWatch({ control, name: 'message' })
   const disabled = !ticker.active || isSubmitting
   const color = disabled ? palette.action.disabled : palette.primary['main']
-  const placeholder = ticker.active ? t('message.writeActive') : t('writeInactive')
+  const placeholder = ticker.active ? t('message.writeActive') : t('message.writeInactive')
 
   return (
     <Box>
@@ -138,17 +134,32 @@ const MessageForm: FC<Props> = ({ ticker }) => {
             helperText={
               errors.message?.type === 'maxLength' ? t('message.errorTooLong') : errors.message?.type === 'required' ? t('message.errorRequired') : null
             }
+            maxRows={8}
+            minRows={3}
             multiline
             name="message"
             placeholder={placeholder}
-            rows="3"
             disabled={!ticker.active}
+            slotProps={{ htmlInput: { readOnly: isSubmitting } }}
           />
         </FormGroup>
+        {sendFailed ? (
+          <Alert onClose={() => setSendFailed(false)} severity="error" sx={{ mb: 1 }}>
+            {t('message.errorNotConfirmed')}
+          </Alert>
+        ) : null}
         <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
           <Box sx={{ display: 'flex' }}>
-            <Button disabled={disabled} startIcon={<FontAwesomeIcon icon={faPaperPlane} />} sx={{ mr: 1 }} type="submit" variant="contained">
-              {t('action.send')}
+            <Button
+              disabled={disabled}
+              loading={isSubmitting}
+              loadingPosition="start"
+              startIcon={<FontAwesomeIcon icon={faPaperPlane} />}
+              sx={{ mr: 1 }}
+              type="submit"
+              variant="contained"
+            >
+              {t(isSubmitting ? 'message.sending' : 'action.send')}
             </Button>
             <EmojiPicker color={color} disabled={disabled} onChange={onSelectEmoji} />
             <UploadButton color={color} disabled={disabled} onUpload={onUpload} ticker={ticker} />

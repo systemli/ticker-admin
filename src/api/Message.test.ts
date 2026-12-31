@@ -87,6 +87,7 @@ describe('postMessageApi', () => {
         text: 'text',
         attachments: [],
       }),
+      signal: expect.any(AbortSignal),
     })
   })
 
@@ -103,6 +104,7 @@ describe('postMessageApi', () => {
         text: 'text',
         attachments: [],
       }),
+      signal: expect.any(AbortSignal),
     })
   })
 
@@ -118,6 +120,7 @@ describe('postMessageApi', () => {
         text: 'text',
         attachments: [],
       }),
+      signal: expect.any(AbortSignal),
     })
   })
 })
