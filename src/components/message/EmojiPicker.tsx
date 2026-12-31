@@ -2,10 +2,11 @@ import data from '@emoji-mart/data'
 import Picker from '@emoji-mart/react'
 import { faSmile } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { Box, Drawer, IconButton, Popper, useMediaQuery } from '@mui/material'
+import { Box, Drawer, IconButton, Popper } from '@mui/material'
 import React, { FC } from 'react'
 import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
+import useSmallScreen from '../../hooks/useSmallScreen'
 import palette from '../../theme/palette'
 import { Emoji } from './Emoji'
 
@@ -19,7 +20,7 @@ const EmojiPicker: FC<Props> = ({ color, disabled, onChange }) => {
   const { t } = useTranslation()
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null)
 
-  const isSmallScreen = useMediaQuery('(max-width:599.95px), (max-height:599.95px)')
+  const isSmallScreen = useSmallScreen()
 
   const handleChange = (emoji: Emoji) => {
     // Close synchronously, so the drawer releases the focus before onChange may move it

@@ -7,6 +7,7 @@ interface Props {
   children: ReactNode
   dangerActionButtonText?: string
   dialogContentSx?: SxProps
+  fullScreen?: boolean
   fullWidth?: boolean
   maxWidth?: Breakpoint
   onClose: () => void
@@ -22,6 +23,7 @@ const Modal: FC<Props> = ({
   children,
   dangerActionButtonText,
   dialogContentSx,
+  fullScreen,
   fullWidth,
   maxWidth = 'md',
   onClose,
@@ -34,7 +36,7 @@ const Modal: FC<Props> = ({
 }) => {
   const { t } = useTranslation()
   return (
-    <Dialog fullWidth={fullWidth} maxWidth={maxWidth} open={open}>
+    <Dialog fullScreen={fullScreen} fullWidth={fullWidth} maxWidth={maxWidth} open={open}>
       <DialogTitle>
         <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
           {title}
