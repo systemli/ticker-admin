@@ -86,6 +86,25 @@ describe('MessageForm', () => {
     expect(screen.queryByText(/Could not confirm that the message was sent/)).not.toBeInTheDocument()
   })
 
+  it.each(['Control', 'Meta'])('should send the message once with %s+Enter', async modifier => {
+    renderWithProviders(component(ticker(true)))
+
+    let respond: (body: string) => void = () => {}
+    fetchMock.mockResponseOnce(() => new Promise(resolve => (respond = resolve)))
+    await userEvent.type(screen.getByRole('textbox'), `Hello{Enter}World{${modifier}>}{Enter}{/${modifier}}`)
+
+    expect(await screen.findByRole('button', { name: /Sending/ })).toBeDisabled()
+    await userEvent.type(screen.getByRole('textbox'), `{${modifier}>}{Enter}{/${modifier}}`)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/admin/tickers/1/messages',
+      expect.objectContaining({ body: JSON.stringify({ text: 'Hello\nWorld', attachments: [] }) })
+    )
+
+    respond(JSON.stringify({ status: 'success' }))
+    await waitFor(() => expect(screen.getByRole('textbox')).toHaveValue(''))
+  })
+
   it('should show that the message is being sent', async () => {
     renderWithProviders(component(ticker(true)))
 
@@ -133,6 +152,8 @@ describe('MessageForm', () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(2)
     expect(screen.getByRole('button', { name: /Uploading/ })).toBeDisabled()
+    await userEvent.type(screen.getByRole('textbox'), '{Control>}{Enter}{/Control}')
+    expect(fetchMock).toHaveBeenCalledTimes(2)
 
     // The second upload finishes first, the order of the images must not change
     const upload = (id: number) => JSON.stringify({ status: 'success', data: { uploads: [{ id, url: `/api/media/${id}.jpg` }] } })
@@ -140,6 +161,8 @@ describe('MessageForm', () => {
     responses[0](JSON.stringify({ status: 'error' }))
     expect(await screen.findByText(/An image could not be uploaded/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled()
+    await userEvent.type(screen.getByRole('textbox'), '{Control>}{Enter}{/Control}')
+    expect(fetchMock).toHaveBeenCalledTimes(2)
 
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
     responses[2](upload(11))

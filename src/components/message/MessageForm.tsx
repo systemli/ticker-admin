@@ -2,7 +2,7 @@ import { faPaperPlane } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Alert, Box, Button, FormGroup, Stack, TextField } from '@mui/material'
 import { useQueryClient } from '@tanstack/react-query'
-import { FC, useRef, useState } from 'react'
+import { FC, KeyboardEvent, useRef, useState } from 'react'
 import { SubmitHandler, useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { handleApiCall } from '../../api/Api'
@@ -104,8 +104,16 @@ const MessageForm: FC<Props> = ({ ticker }) => {
 
   const message = useWatch({ control, name: 'message' })
   const disabled = !ticker.active || isSubmitting
+  const sendDisabled = disabled || hasFailed || isUploading
   const color = disabled ? palette.action.disabled : palette.primary['main']
   const placeholder = ticker.active ? t('message.writeActive') : t('message.writeInactive')
+
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey) || event.nativeEvent.isComposing) return
+
+    event.preventDefault()
+    if (!sendDisabled && !event.repeat) void handleSubmit(onSubmit)()
+  }
 
   return (
     <Box>
@@ -128,6 +136,7 @@ const MessageForm: FC<Props> = ({ ticker }) => {
             minRows={3}
             multiline
             name="message"
+            onKeyDown={handleKeyDown}
             placeholder={placeholder}
             disabled={!ticker.active}
             slotProps={{ htmlInput: { readOnly: isSubmitting } }}
@@ -146,7 +155,7 @@ const MessageForm: FC<Props> = ({ ticker }) => {
         <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
           <Box sx={{ display: 'flex' }}>
             <Button
-              disabled={disabled || hasFailed}
+              disabled={sendDisabled}
               loading={isSubmitting || isUploading}
               loadingPosition="start"
               startIcon={<FontAwesomeIcon icon={faPaperPlane} />}
