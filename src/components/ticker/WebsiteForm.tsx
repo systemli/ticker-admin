@@ -7,6 +7,8 @@ import { handleApiCall } from '../../api/Api'
 import { putTickerWebsitesApi, Ticker, TickerWebsite } from '../../api/Ticker'
 import useAuth from '../../contexts/useAuth'
 import useNotification from '../../contexts/useNotification'
+import { normalizeOrigin } from '../../lib/origin'
+import { invalidateTicker } from '../../queries/invalidateTicker'
 import { useTranslation } from 'react-i18next'
 
 interface Props {
@@ -20,7 +22,6 @@ interface FormData {
 
 const WebsiteForm: FC<Props> = ({ callback, ticker }) => {
   const { t } = useTranslation()
-  const websites = ticker.websites
   const { createNotification } = useNotification()
   const { token } = useAuth()
   const {
@@ -29,24 +30,26 @@ const WebsiteForm: FC<Props> = ({ callback, ticker }) => {
     register,
     formState: { errors },
   } = useForm<FormData>({
-    defaultValues: { websites },
+    defaultValues: { websites: ticker.websites },
   })
   const { fields, append, remove } = useFieldArray({
     control,
     name: 'websites',
-    rules: { validate: value => value.length > 0 },
   })
   const queryClient = useQueryClient()
 
   const onSubmit: SubmitHandler<FormData> = data => {
-    handleApiCall(putTickerWebsitesApi(token, ticker, data.websites), {
+    const websites = data.websites.map(website => ({ ...website, origin: normalizeOrigin(website.origin) ?? website.origin }))
+
+    handleApiCall(putTickerWebsitesApi(token, ticker, websites), {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ['ticker', ticker.id] })
+        invalidateTicker(queryClient, ticker.id)
         createNotification({ content: t('integrations.website.updated'), severity: 'success' })
         callback()
       },
-      onError: () => {
-        createNotification({ content: t('integrations.website.errorUpdate'), severity: 'error' })
+      onError: response => {
+        const inUse = response.error?.message === 'website already in use by another ticker'
+        createNotification({ content: t(inUse ? 'integrations.website.errorInUse' : 'integrations.website.errorUpdate'), severity: 'error' })
       },
       onFailure: error => {
         createNotification({ content: error, severity: 'error' })
@@ -67,10 +70,7 @@ const WebsiteForm: FC<Props> = ({ callback, ticker }) => {
                 <OutlinedInput
                   key={field.id}
                   {...register(`websites.${index}.origin`, {
-                    pattern: {
-                      message: 'Invalid URL',
-                      value: /^(http|https):\/\/[^ "]+$/,
-                    },
+                    validate: value => normalizeOrigin(value) !== undefined || 'Invalid URL',
                   })}
                   placeholder="https://example.com"
                   required

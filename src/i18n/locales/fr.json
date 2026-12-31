@@ -151,6 +151,7 @@
       "configureMessage": "Vous pouvez configurer les origines de site Web pour votre Ticker. Le Ticker ne sera accessible que depuis les sites Web configurés.",
       "deleted": "Intégration de sites Web supprimée avec succès",
       "errorDelete": "Échec de la suppression de l'intégration de sites Web",
+      "errorInUse": "Au moins un site Web est déjà utilisé par un autre ticker",
       "errorUpdate": "Échec de la mise à jour des sites Web",
       "noOrigins": "Pas d'origine",
       "noOriginsConfigured": "Aucune origine de site Web configurée.",

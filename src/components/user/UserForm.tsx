@@ -1,7 +1,7 @@
 import { Checkbox, Divider, FormControlLabel, FormGroup, Grid, TextField, Typography } from '@mui/material'
 import { useQueryClient } from '@tanstack/react-query'
 import { FC, useEffect } from 'react'
-import { SubmitHandler, useForm } from 'react-hook-form'
+import { SubmitHandler, useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { handleApiCall } from '../../api/Api'
 import { Ticker } from '../../api/Ticker'
@@ -30,11 +30,11 @@ const UserForm: FC<Props> = ({ id, user, callback, setSubmitting }) => {
   const { createNotification } = useNotification()
   const { token } = useAuth()
   const {
+    control,
     formState: { errors },
     handleSubmit,
     register,
     setValue,
-    watch,
   } = useForm<FormValues>({
     defaultValues: {
       email: user?.email,
@@ -43,8 +43,7 @@ const UserForm: FC<Props> = ({ id, user, callback, setSubmitting }) => {
     },
   })
   const queryClient = useQueryClient()
-  const isSuperAdminChecked = watch('isSuperAdmin')
-  const password = watch('password', '')
+  const isSuperAdminChecked = useWatch({ control, name: 'isSuperAdmin' })
 
   const onSubmit: SubmitHandler<FormValues> = async data => {
     setSubmitting(true)
@@ -125,7 +124,7 @@ const UserForm: FC<Props> = ({ id, user, callback, setSubmitting }) => {
               error={errors.password_validate !== undefined}
               margin="dense"
               {...register('password_validate', {
-                validate: value => value === password || t('user.errorPasswordMatch'),
+                validate: (value, formValues) => value === formValues.password || t('user.errorPasswordMatch'),
               })}
               autoComplete="new-password"
               helperText={errors.password_validate?.message}

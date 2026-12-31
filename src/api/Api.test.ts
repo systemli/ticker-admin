@@ -34,6 +34,19 @@ describe('apiClient', () => {
     expect(fetchMock).toHaveBeenCalledWith('/admin/features', { headers: apiHeaders('token') })
   })
 
+  it('should return the error of the API on non-200 status', async () => {
+    const data = { data: null, status: 'error', error: { code: 1000, message: 'website already in use by another ticker' } }
+    fetchMock.mockResponseOnce(JSON.stringify(data), { status: 400 })
+    const response = await apiClient('/admin/tickers/1/websites', { headers: apiHeaders('token') })
+    expect(response).toEqual({ status: 'error', error: data.error })
+  })
+
+  it.each(['Bad Gateway', 'null', '{"status":"error"}'])('should return a generic error on non-200 status with body "%s"', async body => {
+    fetchMock.mockResponseOnce(body, { status: 502 })
+    const response = await apiClient('/admin/features', { headers: apiHeaders('token') })
+    expect(response).toEqual({ status: 'error', error: { code: 500, message: `HTTP error! status: 502, message: ${body}` } })
+  })
+
   it('should throw error on network error', async () => {
     fetchMock.mockReject(new Error('Network error'))
     const response = await apiClient('/admin/features', { headers: apiHeaders('token') })

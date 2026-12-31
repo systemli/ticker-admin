@@ -151,6 +151,7 @@
       "configureMessage": "Du kannst festlegen, welche Websites deinen Ticker einbinden dürfen. Der Ticker ist nur über die konfigurierten Websites erreichbar.",
       "deleted": "Website-Integration erfolgreich gelöscht",
       "errorDelete": "Website-Integration konnte nicht gelöscht werden",
+      "errorInUse": "Mindestens eine Website wird bereits von einem anderen Ticker verwendet",
       "errorUpdate": "Websites konnten nicht aktualisiert werden",
       "noOrigins": "Keine Websites",
       "noOriginsConfigured": "Keine Websites konfiguriert.",

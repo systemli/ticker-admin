@@ -20,12 +20,26 @@ export interface ApiResponse<T> {
   }
 }
 
+function parseApiError(body: string): ApiResponse<never>['error'] {
+  try {
+    const error = JSON.parse(body)?.error
+    return error?.message ? error : undefined
+  } catch {
+    return undefined
+  }
+}
+
 export async function apiClient<T>(url: string, options: RequestInit = {}): Promise<ApiResponse<T>> {
   try {
     const response = await fetch(url, options)
 
     if (!response.ok) {
       const message = await response.text()
+      const error = parseApiError(message)
+      if (error) {
+        return { status: 'error', error }
+      }
+
       throw new Error(`HTTP error! status: ${response.status}, message: ${message}`)
     }
 

@@ -151,6 +151,7 @@
       "configureMessage": "You can configure website origins for your ticker. The ticker will only be reachable from the configured websites.",
       "deleted": "Websites integration successfully deleted",
       "errorDelete": "Failed to delete Websites integration",
+      "errorInUse": "At least one website is already used by another ticker",
       "errorUpdate": "Failed to update websites",
       "noOrigins": "No origins",
       "noOriginsConfigured": "No website origins configured.",

@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Box, Button, FormGroup, Stack, TextField } from '@mui/material'
 import { useQueryClient } from '@tanstack/react-query'
 import { FC, useCallback, useEffect, useState } from 'react'
-import { SubmitHandler, useForm } from 'react-hook-form'
+import { SubmitHandler, useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { handleApiCall } from '../../api/Api'
 import { postMessageApi } from '../../api/Message'
@@ -34,7 +34,7 @@ const MessageForm: FC<Props> = ({ ticker }) => {
     handleSubmit,
     reset,
     register,
-    watch,
+    control,
     setValue,
   } = useForm<FormValues>({ mode: 'onSubmit' })
   const { token } = useAuth()
@@ -105,7 +105,7 @@ const MessageForm: FC<Props> = ({ ticker }) => {
     })
   }, [isSubmitSuccessful, reset])
 
-  const message = watch('message')
+  const message = useWatch({ control, name: 'message' })
   const disabled = !ticker.active || isSubmitting
   const color = disabled ? palette.action.disabled : palette.primary['main']
   const placeholder = ticker.active ? t('message.writeActive') : t('writeInactive')

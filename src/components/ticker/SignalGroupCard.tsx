@@ -9,6 +9,7 @@ import { handleApiCall } from '../../api/Api'
 import { Ticker, deleteTickerSignalGroupApi, putTickerSignalGroupApi } from '../../api/Ticker'
 import useAuth from '../../contexts/useAuth'
 import useNotification from '../../contexts/useNotification'
+import { invalidateTicker } from '../../queries/invalidateTicker'
 import CopyToClipboard from '../common/CopyToClipboard'
 import IntegrationCard, { IntegrationStatus } from './IntegrationCard'
 import SignalGroupAdminModalForm from './SignalGroupAdminModalForm'
@@ -36,7 +37,7 @@ const SignalGroupCard: FC<Props> = ({ ticker }) => {
 
     handleApiCall(putTickerSignalGroupApi(token, { active: true }, ticker), {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ['ticker', ticker.id] })
+        invalidateTicker(queryClient, ticker.id)
         createNotification({ content: t('integrations.signal.enabled'), severity: 'success' })
         setSubmittingAdd(false)
       },
@@ -56,7 +57,7 @@ const SignalGroupCard: FC<Props> = ({ ticker }) => {
 
     handleApiCall(putTickerSignalGroupApi(token, { active: !signalGroup.active }, ticker), {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ['ticker', ticker.id] })
+        invalidateTicker(queryClient, ticker.id)
         createNotification({ content: t(signalGroup.active ? 'integrations.signal.disabled' : 'integrations.signal.enabled'), severity: 'success' })
       },
       onError: () => {
@@ -75,7 +76,7 @@ const SignalGroupCard: FC<Props> = ({ ticker }) => {
 
     void handleApiCall(deleteTickerSignalGroupApi(token, ticker), {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ['ticker', ticker.id] })
+        invalidateTicker(queryClient, ticker.id)
         createNotification({ content: t('integrations.signal.deleted'), severity: 'success' })
       },
       onError: () => {
