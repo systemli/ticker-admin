@@ -174,7 +174,7 @@
   "message": {
     "deleted": "Message supprimé avec succès",
     "errorFailedToDelete": "Échec de la suppression du message",
-    "errorFailedToPost": "Échec de l'envoi du message",
+    "errorNotConfirmed": "Impossible de confirmer l'envoi du message. Vérifiez les messages et les canaux avant de le renvoyer.",
     "errorRequired": "Le message est requis.",
     "errorTitleLong": "Le titre est trop long",
     "errorTitleShort": "Le titre est trop court",
@@ -185,6 +185,7 @@
     "questionDelete": "Êtes-vous sûr de vouloir supprimer le message ? Cette action ne peut pas être annulée.",
     "delete": "Supprimer le message",
     "reload": "Recharger les messages",
+    "sending": "Envoi…",
     "titleRequired": "Le titre est requis",
     "writeActive": "Rédiger un message",
     "writeInactive": "Vous ne pouvez pas publier de messages sur les Tickers inactifs."

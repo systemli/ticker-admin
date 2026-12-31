@@ -40,6 +40,9 @@ export async function fetchMessagesApi(token: string, ticker: number, before?: n
   })
 }
 
+// Generous, as the API contacts all channels before it answers
+const POST_MESSAGE_TIMEOUT = 60 * 1000
+
 export async function postMessageApi(token: string, ticker: string, text: string, attachments: number[]): Promise<ApiResponse<MessageResponseData>> {
   return apiClient<MessageResponseData>(`${ApiUrl}/admin/tickers/${ticker}/messages`, {
     headers: apiHeaders(token),
@@ -48,6 +51,7 @@ export async function postMessageApi(token: string, ticker: string, text: string
       text: text,
       attachments: attachments,
     }),
+    signal: AbortSignal.timeout(POST_MESSAGE_TIMEOUT),
   })
 }
 
