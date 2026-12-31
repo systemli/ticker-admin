@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Ticker, TickerWebsite } from '../../api/Ticker'
 import { renderWithProviders, setMockToken, userToken } from '../../tests/utils'
+import Notification from '../Notification'
 import WebsiteForm from './WebsiteForm'
 
 describe('WebsiteForm', () => {
@@ -137,5 +138,21 @@ describe('WebsiteForm', () => {
 
     expect(callback).toHaveBeenCalledTimes(1)
     expect(fetchMock.mock.calls[0][1]?.body).toBe(JSON.stringify({ websites: [] }))
+  })
+
+  it('should tell when a website is used by another ticker', async () => {
+    renderWithProviders(
+      <>
+        {component({ websites: [{ id: 1, origin: 'https://example.com' }] })}
+        <Notification />
+      </>
+    )
+
+    fetchMock.mockResponseOnce(JSON.stringify({ status: 'error', error: { code: 1000, message: 'website already in use by another ticker' } }), { status: 400 })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Submit' }))
+
+    expect(await screen.findByText('At least one website is already used by another ticker')).toBeInTheDocument()
+    expect(callback).not.toHaveBeenCalled()
   })
 })

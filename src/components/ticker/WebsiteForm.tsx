@@ -47,8 +47,9 @@ const WebsiteForm: FC<Props> = ({ callback, ticker }) => {
         createNotification({ content: t('integrations.website.updated'), severity: 'success' })
         callback()
       },
-      onError: () => {
-        createNotification({ content: t('integrations.website.errorUpdate'), severity: 'error' })
+      onError: response => {
+        const inUse = response.error?.message === 'website already in use by another ticker'
+        createNotification({ content: t(inUse ? 'integrations.website.errorInUse' : 'integrations.website.errorUpdate'), severity: 'error' })
       },
       onFailure: error => {
         createNotification({ content: error, severity: 'error' })
