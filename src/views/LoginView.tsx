@@ -27,8 +27,10 @@ const LoginView: FC = () => {
     if (user) {
       navigate(returnTo)
     } else {
-      // We want to ensure logged out users will not have any caches stored
-      queryClient.invalidateQueries()
+      // The next user must not see the data of the previous one. Queries still in use, like the
+      // features, can only be invalidated.
+      queryClient.removeQueries({ type: 'inactive' })
+      void queryClient.invalidateQueries()
     }
   })
 

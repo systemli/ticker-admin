@@ -41,9 +41,10 @@ const HomeView: FC = () => {
     )
   }
 
+  const isFiltered = params.has('title') || params.has('origin') || params.has('active')
   const tickers = data?.data?.tickers || []
 
-  if (!user?.roles.includes('admin') && tickers.length === 1) {
+  if (!user?.roles.includes('admin') && tickers.length === 1 && !isFiltered) {
     return <Navigate replace to={`/ticker/${tickers[0].id}`} />
   }
 
