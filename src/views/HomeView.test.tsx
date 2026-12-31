@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import sign from 'jwt-encode'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, Route, Routes } from 'react-router'
 import { AuthProvider } from '../contexts/AuthContext'
 import { NotificationProvider } from '../contexts/NotificationContext'
 import HomeView from './HomeView'
@@ -26,7 +27,10 @@ describe('HomeView', () => {
         <MemoryRouter>
           <NotificationProvider>
             <AuthProvider>
-              <HomeView />
+              <Routes>
+                <Route element={<HomeView />} path="/" />
+                <Route element={<p>Ticker page</p>} path="/ticker/:tickerId" />
+              </Routes>
             </AuthProvider>
           </NotificationProvider>
         </MemoryRouter>
@@ -105,5 +109,21 @@ describe('HomeView', () => {
     await waitFor(() => {
       expect(screen.getByText(/loading/i)).toBeInTheDocument()
     })
+  })
+
+  it('should not redirect when a filter matches only one ticker', async () => {
+    const berlin = { id: 1, title: 'Berlin', websites: [], information: {} }
+    const hamburg = { id: 2, title: 'Hamburg', websites: [], information: {} }
+    fetchMock.mockResponse(async (request: Request) => JSON.stringify({ data: { tickers: request.url.includes('title=B') ? [berlin] : [berlin, hamburg] } }))
+    const token = sign({ id: 1, email: 'louis@systemli.org', roles: ['user'], exp: new Date().getTime() / 1000 + 600 }, 'secret')
+    vi.mocked(localStorage.getItem).mockReturnValue(token)
+
+    setup()
+    await screen.findByText('Hamburg')
+    await userEvent.type(screen.getByLabelText('Title'), 'B')
+
+    await waitFor(() => expect(screen.queryByText('Hamburg')).not.toBeInTheDocument())
+    expect(await screen.findByText('Berlin')).toBeInTheDocument()
+    expect(screen.queryByText('Ticker page')).not.toBeInTheDocument()
   })
 })

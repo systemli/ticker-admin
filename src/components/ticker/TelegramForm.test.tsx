@@ -88,4 +88,13 @@ describe('TelegramForm', () => {
     expect(callback).toHaveBeenCalledTimes(0)
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
+
+  it('should reject invalid channel names', async () => {
+    renderWithProviders(component({ ticker: ticker({ active: false, connected: false }) }))
+
+    await userEvent.type(screen.getByLabelText('Channel *'), 'foo @channel')
+    await userEvent.click(screen.getByRole('button', { name: 'Submit' }))
+
+    expect(fetchMock).toHaveBeenCalledTimes(0)
+  })
 })

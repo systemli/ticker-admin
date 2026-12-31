@@ -8,14 +8,7 @@ import * as api from '../api/Auth'
 import { AuthProvider } from '../contexts/AuthContext'
 import LoginView from './LoginView'
 
-function setup() {
-  const client = new QueryClient({
-    defaultOptions: {
-      queries: {
-        retry: false,
-      },
-    },
-  })
+function setup(client = new QueryClient({ defaultOptions: { queries: { retry: false } } })) {
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter>
@@ -71,5 +64,14 @@ describe('LoginView', function () {
 
     expect(api.login).toHaveBeenCalledWith('louis@systemli.org', 'password')
     expect(await screen.findByText('Login failed')).toBeInTheDocument()
+  })
+
+  test('removes the data of the previous user', function () {
+    const client = new QueryClient()
+    client.setQueryData(['ticker', 1], { data: { ticker: { id: 1 } } })
+
+    setup(client)
+
+    expect(client.getQueryData(['ticker', 1])).toBeUndefined()
   })
 })

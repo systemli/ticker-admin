@@ -64,7 +64,7 @@ const TelegramForm: FC<Props> = ({ callback, ticker }) => {
             <TextField
               {...register('channelName', {
                 pattern: {
-                  value: /@\w+/i,
+                  value: /^@\w+$/,
                   message: t('integrations.telegram.errorNaming'),
                 },
               })}
