@@ -1,6 +1,6 @@
 import { faGear } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { Alert, Box, Button, Card, CardContent, Grid, Stack, Typography } from '@mui/material'
+import { Alert, Box, Button, Card, CardContent, Grid, Stack, Tooltip, Typography } from '@mui/material'
 import { FC, useState } from 'react'
 import { Ticker as Model } from '../../api/Ticker'
 import useAuth from '../../contexts/useAuth'
@@ -29,15 +29,17 @@ const Ticker: FC<Props> = ({ ticker, isLoading }) => {
       <Typography component="h2" gutterBottom variant="h3">
         {t('title.ticker')}
       </Typography>
-      <Button
-        onClick={() => {
-          setFormModalOpen(true)
-        }}
-        startIcon={<FontAwesomeIcon icon={faGear} />}
-        variant="contained"
-      >
-        {t('action.configure')}
-      </Button>
+      <Tooltip title={t('tickers.configure')}>
+        <Button
+          onClick={() => {
+            setFormModalOpen(true)
+          }}
+          sx={{ minHeight: 44, minWidth: 44, p: 0 }}
+          variant="outlined"
+        >
+          <FontAwesomeIcon icon={faGear} size="lg" />
+        </Button>
+      </Tooltip>
       <TickerModalForm
         onClose={() => {
           setFormModalOpen(false)

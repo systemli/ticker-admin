@@ -108,6 +108,7 @@ describe('TickerView', function () {
     // Loader for the Ticker
     expect(screen.getByText(/loading/i)).toBeInTheDocument()
     expect(await screen.findByText('Ticker Title')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Configure Ticker' })).toBeInTheDocument()
 
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
