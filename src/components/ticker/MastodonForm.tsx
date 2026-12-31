@@ -6,6 +6,7 @@ import { handleApiCall } from '../../api/Api'
 import { Ticker, TickerMastodonFormData, putTickerMastodonApi } from '../../api/Ticker'
 import useAuth from '../../contexts/useAuth'
 import useNotification from '../../contexts/useNotification'
+import { invalidateTicker } from '../../queries/invalidateTicker'
 import { useTranslation } from 'react-i18next'
 
 interface Props {
@@ -29,7 +30,7 @@ const MastodonForm: FC<Props> = ({ callback, ticker }) => {
   const onSubmit: SubmitHandler<TickerMastodonFormData> = data => {
     handleApiCall(putTickerMastodonApi(token, data, ticker), {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ['ticker', ticker.id] })
+        invalidateTicker(queryClient, ticker.id)
         createNotification({ content: t('integrations.mastodon.updated'), severity: 'success' })
         callback()
       },

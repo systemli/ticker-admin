@@ -6,6 +6,7 @@ import { handleApiCall } from '../../api/Api'
 import { Ticker, putTickerTelegramApi } from '../../api/Ticker'
 import useAuth from '../../contexts/useAuth'
 import useNotification from '../../contexts/useNotification'
+import { invalidateTicker } from '../../queries/invalidateTicker'
 import { useTranslation } from 'react-i18next'
 
 interface Props {
@@ -34,7 +35,7 @@ const TelegramForm: FC<Props> = ({ callback, ticker }) => {
   const onSubmit: SubmitHandler<FormValues> = data => {
     handleApiCall(putTickerTelegramApi(token, data, ticker), {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ['ticker', ticker.id] })
+        invalidateTicker(queryClient, ticker.id)
         createNotification({ content: t('integrations.telegram.updated'), severity: 'success' })
         callback()
       },

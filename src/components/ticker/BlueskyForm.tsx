@@ -6,6 +6,7 @@ import { handleApiCall } from '../../api/Api'
 import { Ticker, TickerBlueskyFormData, putTickerBlueskyApi } from '../../api/Ticker'
 import useAuth from '../../contexts/useAuth'
 import useNotification from '../../contexts/useNotification'
+import { invalidateTicker } from '../../queries/invalidateTicker'
 import { useTranslation } from 'react-i18next'
 
 interface Props {
@@ -38,7 +39,7 @@ const BlueskyForm: FC<Props> = ({ callback, ticker }) => {
   const onSubmit = handleSubmit(data => {
     handleApiCall(putTickerBlueskyApi(token, data, ticker), {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ['ticker', ticker.id] })
+        invalidateTicker(queryClient, ticker.id)
         createNotification({ content: t('integrations.bluesky.updated'), severity: 'success' })
         callback()
       },

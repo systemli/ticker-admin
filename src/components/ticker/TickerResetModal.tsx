@@ -4,6 +4,7 @@ import { handleApiCall } from '../../api/Api'
 import { Ticker, putTickerResetApi } from '../../api/Ticker'
 import useAuth from '../../contexts/useAuth'
 import useNotification from '../../contexts/useNotification'
+import { invalidateTicker } from '../../queries/invalidateTicker'
 import Modal from '../common/Modal'
 import { useTranslation } from 'react-i18next'
 
@@ -24,7 +25,7 @@ const TickerResetModal: FC<Props> = ({ onClose, open, ticker }) => {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ['messages', ticker.id] })
         queryClient.invalidateQueries({ queryKey: ['tickerUsers', ticker.id] })
-        queryClient.invalidateQueries({ queryKey: ['ticker', ticker.id] })
+        invalidateTicker(queryClient, ticker.id)
         createNotification({ content: t('tickers.reseted'), severity: 'success' })
         onClose()
       },

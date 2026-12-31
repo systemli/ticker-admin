@@ -4,6 +4,7 @@ import { ApiResponse, handleApiCall } from '../api/Api'
 import { Ticker } from '../api/Ticker'
 import useAuth from '../contexts/useAuth'
 import useNotification from '../contexts/useNotification'
+import { invalidateTicker } from '../queries/invalidateTicker'
 
 type DeleteApiFn = (token: string, ticker: Ticker) => Promise<ApiResponse<unknown>>
 type ToggleApiFn = (token: string, data: { active: boolean }, ticker: Ticker) => Promise<ApiResponse<unknown>>
@@ -25,7 +26,7 @@ const useIntegrationActions = ({ ticker, i18nPrefix, deleteApi, toggleApi, activ
   const handleDelete = () => {
     handleApiCall(deleteApi(token, ticker), {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ['ticker', ticker.id] })
+        invalidateTicker(queryClient, ticker.id)
         createNotification({ content: t(`${i18nPrefix}.deleted`), severity: 'success' })
       },
       onError: () => {
@@ -42,7 +43,7 @@ const useIntegrationActions = ({ ticker, i18nPrefix, deleteApi, toggleApi, activ
       ? () => {
           handleApiCall(toggleApi(token, { active: !active }, ticker), {
             onSuccess: () => {
-              queryClient.invalidateQueries({ queryKey: ['ticker', ticker.id] })
+              invalidateTicker(queryClient, ticker.id)
               createNotification({ content: t(active ? `${i18nPrefix}.disabled` : `${i18nPrefix}.enabled`), severity: 'success' })
             },
             onError: () => {

@@ -7,6 +7,7 @@ import { handleApiCall } from '../../../api/Api'
 import { postTickerApi, putTickerApi, Ticker, TickerFormData } from '../../../api/Ticker'
 import useAuth from '../../../contexts/useAuth'
 import useNotification from '../../../contexts/useNotification'
+import { invalidateTicker } from '../../../queries/invalidateTicker'
 import Active from './Active'
 import Author from './Author'
 import Bluesky from './Bluesky'
@@ -62,8 +63,7 @@ const TickerForm: FC<Props> = ({ callback, id, ticker, setSubmitting }) => {
     try {
       await handleApiCall(apiCall, {
         onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: ['tickers'] })
-          queryClient.invalidateQueries({ queryKey: ['ticker', ticker?.id] })
+          invalidateTicker(queryClient, ticker?.id)
           createNotification({ content: t(ticker ? 'tickers.updated' : 'tickers.created'), severity: 'success' })
           callback()
         },

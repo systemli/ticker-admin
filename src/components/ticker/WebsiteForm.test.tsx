@@ -104,4 +104,38 @@ describe('WebsiteForm', () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
+
+  it('should submit the origin without path and trailing slash', async () => {
+    renderWithProviders(component({ websites: [{ id: 1, origin: 'https://example.com/' }] }))
+
+    fetchMock.mockResponseOnce(JSON.stringify({ status: 'success' }))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Submit' }))
+
+    expect(callback).toHaveBeenCalledTimes(1)
+    expect(fetchMock.mock.calls[0][1]?.body).toBe(JSON.stringify({ websites: [{ id: 1, origin: 'https://example.com' }] }))
+  })
+
+  it('should show an error when the origin is invalid', async () => {
+    renderWithProviders(component({ websites: [] }))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Add Origin' }))
+    await userEvent.type(screen.getByPlaceholderText('https://example.com'), 'example.com')
+    await userEvent.click(screen.getByRole('button', { name: 'Submit' }))
+
+    expect(await screen.findByText('Invalid URL')).toBeInTheDocument()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('should submit when all origins are removed', async () => {
+    renderWithProviders(component({ websites: [{ id: 1, origin: 'https://example.com' }] }))
+
+    fetchMock.mockResponseOnce(JSON.stringify({ status: 'success' }))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Submit' }))
+
+    expect(callback).toHaveBeenCalledTimes(1)
+    expect(fetchMock.mock.calls[0][1]?.body).toBe(JSON.stringify({ websites: [] }))
+  })
 })
