@@ -135,7 +135,7 @@ const MessageForm: FC<Props> = ({ ticker }) => {
         </FormGroup>
         <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
           <Box sx={{ display: 'flex' }}>
-            <Button disabled={disabled} startIcon={<FontAwesomeIcon icon={faPaperPlane} />} sx={{ mr: 1 }} type="submit" variant="outlined">
+            <Button disabled={disabled} startIcon={<FontAwesomeIcon icon={faPaperPlane} />} sx={{ mr: 1 }} type="submit" variant="contained">
               {t('action.send')}
             </Button>
             <EmojiPicker color={color} disabled={disabled} onChange={onSelectEmoji} />
