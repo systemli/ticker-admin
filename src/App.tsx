@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { FC, useState } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router'
+import { shouldRetry } from './api/Api'
 import Notification from './components/Notification.js'
 import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider } from './contexts/AuthContext'
@@ -19,7 +20,7 @@ const App: FC = () => {
   const [queryClient] = useState(
     () =>
       new QueryClient({
-        defaultOptions: { queries: { staleTime: 60 * 1000 } },
+        defaultOptions: { queries: { retry: shouldRetry, staleTime: 60 * 1000 } },
       })
   )
 

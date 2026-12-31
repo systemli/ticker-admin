@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { throwOnError } from '../api/Api'
 import { fetchTelegramSettingsApi } from '../api/Settings'
 
 interface Props {
@@ -6,7 +7,7 @@ interface Props {
 }
 
 const useTelegramSettingsQuery = ({ token }: Props) => {
-  return useQuery({ queryKey: ['telegram_settings'], queryFn: () => fetchTelegramSettingsApi(token) })
+  return useQuery({ queryKey: ['telegram_settings'], queryFn: () => throwOnError(fetchTelegramSettingsApi(token)) })
 }
 
 export default useTelegramSettingsQuery

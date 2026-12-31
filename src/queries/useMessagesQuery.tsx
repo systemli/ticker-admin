@@ -1,4 +1,5 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
+import { throwOnError } from '../api/Api'
 import { fetchMessagesApi } from '../api/Message'
 import { Ticker } from '../api/Ticker'
 
@@ -11,7 +12,7 @@ const useMessagesQuery = ({ token, ticker }: Props) => {
   return useInfiniteQuery({
     queryKey: ['messages', ticker.id],
     queryFn: ({ pageParam = 0 }) => {
-      return fetchMessagesApi(token, ticker.id, pageParam)
+      return throwOnError(fetchMessagesApi(token, ticker.id, pageParam))
     },
     initialPageParam: 0,
     getNextPageParam: lastPage => {

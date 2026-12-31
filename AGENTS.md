@@ -106,6 +106,9 @@ recommended + `react-hooks/recommended` + `react-refresh/only-export-components`
   - `onFailure` — promise rejected (network error)
 - User-facing errors go through `useNotification` → `createNotification({ content, severity })`
 - Views check TanStack Query errors and render `<ErrorView>` for failed queries
+- `apiClient` never throws, so query functions must wrap API calls in `throwOnError(...)`. Otherwise TanStack Query
+  treats errors as data, does not retry and overwrites the last good data
+- Keep showing existing data when a background refresh fails (`error && !data`), with a `<RefreshAlert>`
 - Error casting: `(error as Error).message` for unknown catch clauses
 
 ## Context Pattern

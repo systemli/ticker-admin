@@ -7,6 +7,9 @@ export function mediaUrl(url: string): string {
   return url.startsWith('/api/') ? `${ApiUrl}${url.slice('/api'.length)}` : url
 }
 
+// apiClient uses this code when the API could not be reached or did not answer properly
+const NO_API_ANSWER = 500
+
 type StatusSuccess = 'success'
 type StatusError = 'error'
 type Status = StatusSuccess | StatusError
@@ -46,7 +49,7 @@ export async function apiClient<T>(url: string, options: RequestInit = {}): Prom
     const data: ApiResponse<T> = await response.json()
 
     if (data.status === 'error') {
-      throw new Error(data.error?.message || 'Unknown error')
+      return { status: 'error', error: data.error?.message ? data.error : { code: NO_API_ANSWER, message: 'Unknown error' } }
     }
 
     return data
@@ -54,7 +57,7 @@ export async function apiClient<T>(url: string, options: RequestInit = {}): Prom
     return {
       status: 'error',
       error: {
-        code: 500,
+        code: NO_API_ANSWER,
         message: (error as Error).message || 'Unknown error',
       },
     }
@@ -67,6 +70,37 @@ export function apiHeaders(token: string): HeadersInit {
     Authorization: `Bearer ${token}`,
     'Content-Type': 'application/json',
   }
+}
+
+export class ApiError extends Error {
+  readonly code?: number
+
+  constructor(error: ApiResponse<never>['error']) {
+    super(error?.message ?? 'Unknown error')
+    this.name = 'ApiError'
+    this.code = error?.code
+  }
+}
+
+/**
+ * Turns an error response into a rejection. Query functions need this: TanStack Query
+ * only retries and keeps the previous data when the query function throws.
+ */
+export async function throwOnError<T>(apiCall: Promise<ApiResponse<T>>): Promise<ApiResponse<T>> {
+  const response = await apiCall
+  if (response.status === 'error') {
+    throw new ApiError(response.error)
+  }
+
+  return response
+}
+
+export function isApiUnreachable(error: Error | null): boolean {
+  return error instanceof ApiError && error.code === NO_API_ANSWER
+}
+
+export function shouldRetry(failureCount: number, error: Error): boolean {
+  return failureCount < 3 && isApiUnreachable(error)
 }
 
 interface ApiCallParams<T> {
