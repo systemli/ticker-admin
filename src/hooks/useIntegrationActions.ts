@@ -24,7 +24,7 @@ const useIntegrationActions = ({ ticker, i18nPrefix, deleteApi, toggleApi, activ
   const queryClient = useQueryClient()
 
   const handleDelete = () => {
-    handleApiCall(deleteApi(token, ticker), {
+    void handleApiCall(deleteApi(token, ticker), {
       onSuccess: () => {
         invalidateTicker(queryClient, ticker.id)
         createNotification({ content: t(`${i18nPrefix}.deleted`), severity: 'success' })
@@ -41,7 +41,7 @@ const useIntegrationActions = ({ ticker, i18nPrefix, deleteApi, toggleApi, activ
   const handleToggle =
     toggleApi && active !== undefined
       ? () => {
-          handleApiCall(toggleApi(token, { active: !active }, ticker), {
+          void handleApiCall(toggleApi(token, { active: !active }, ticker), {
             onSuccess: () => {
               invalidateTicker(queryClient, ticker.id)
               createNotification({ content: t(active ? `${i18nPrefix}.disabled` : `${i18nPrefix}.enabled`), severity: 'success' })

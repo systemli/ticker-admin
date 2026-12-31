@@ -41,7 +41,7 @@ const WebsiteForm: FC<Props> = ({ callback, ticker }) => {
   const onSubmit: SubmitHandler<FormData> = data => {
     const websites = data.websites.map(website => ({ ...website, origin: normalizeOrigin(website.origin) ?? website.origin }))
 
-    handleApiCall(putTickerWebsitesApi(token, ticker, websites), {
+    void handleApiCall(putTickerWebsitesApi(token, ticker, websites), {
       onSuccess: () => {
         invalidateTicker(queryClient, ticker.id)
         createNotification({ content: t('integrations.website.updated'), severity: 'success' })

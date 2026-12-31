@@ -119,7 +119,7 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>): J
     localStorage.removeItem('token')
     clearDrafts()
     setState(prev => ({ ...prev, user: undefined, token: '', returnTo: '/' }))
-    navigate('/login')
+    void navigate('/login')
   }, [navigate])
 
   useEffect(() => {

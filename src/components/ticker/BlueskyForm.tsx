@@ -37,7 +37,7 @@ const BlueskyForm: FC<Props> = ({ callback, ticker }) => {
   const queryClient = useQueryClient()
 
   const onSubmit = handleSubmit(data => {
-    handleApiCall(putTickerBlueskyApi(token, data, ticker), {
+    void handleApiCall(putTickerBlueskyApi(token, data, ticker), {
       onSuccess: () => {
         invalidateTicker(queryClient, ticker.id)
         createNotification({ content: t('integrations.bluesky.updated'), severity: 'success' })

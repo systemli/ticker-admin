@@ -31,7 +31,7 @@ const TickersDropdown: FC<Props> = ({ name, defaultValue, onChange, sx }) => {
   }
 
   useEffect(() => {
-    handleApiCall(fetchTickersApi(token, {} as GetTickersQueryParams), {
+    void handleApiCall(fetchTickersApi(token, {} as GetTickersQueryParams), {
       onSuccess: response => {
         const tickers = response.data?.tickers
         if (!tickers) return

@@ -48,7 +48,7 @@ const InactiveSettingsForm: FC<Props> = ({ name, setting, callback, setSubmittin
     try {
       await handleApiCall(putInactiveSettingsApi(token, data), {
         onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: ['inactive_settings'] })
+          void queryClient.invalidateQueries({ queryKey: ['inactive_settings'] })
           createNotification({ content: t('status.updatedInactive'), severity: 'success' })
           callback()
         },

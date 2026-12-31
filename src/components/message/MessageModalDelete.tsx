@@ -27,9 +27,9 @@ const MessageModalDelete: FC<Props> = ({ message, onClose, open }) => {
   const handleDelete = () => {
     setIsDeleting(true)
     // Stays set on success, as the message remains visible until the list is refreshed
-    handleApiCall(deleteMessageApi(token, message), {
+    void handleApiCall(deleteMessageApi(token, message), {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ['messages', message.ticker] })
+        void queryClient.invalidateQueries({ queryKey: ['messages', message.ticker] })
         createNotification({ content: t('message.deleted'), severity: 'success' })
         onClose()
       },

@@ -35,7 +35,7 @@ const SignalGroupCard: FC<Props> = ({ ticker }) => {
   const handleAdd = () => {
     setSubmittingAdd(true)
 
-    handleApiCall(putTickerSignalGroupApi(token, { active: true }, ticker), {
+    void handleApiCall(putTickerSignalGroupApi(token, { active: true }, ticker), {
       onSuccess: () => {
         invalidateTicker(queryClient, ticker.id)
         createNotification({ content: t('integrations.signal.enabled'), severity: 'success' })
