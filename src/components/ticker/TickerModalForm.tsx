@@ -4,6 +4,7 @@ import { Tab, Tabs } from '@mui/material'
 import React, { FC, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Ticker } from '../../api/Ticker'
+import useSmallScreen from '../../hooks/useSmallScreen'
 import Modal from '../common/Modal'
 import TabPanel from '../common/TabPanel'
 import TickerForm from './form/TickerForm'
@@ -17,6 +18,7 @@ interface Props {
 
 const TickerModalForm: FC<Props> = ({ onClose, open, ticker }) => {
   const { t } = useTranslation()
+  const isSmallScreen = useSmallScreen()
   const [submitting, setSubmitting] = useState<boolean>(false)
   const [tabValue, setTabValue] = useState<number>(0)
 
@@ -26,6 +28,7 @@ const TickerModalForm: FC<Props> = ({ onClose, open, ticker }) => {
 
   return (
     <Modal
+      fullScreen={isSmallScreen}
       fullWidth
       onClose={onClose}
       open={open}
