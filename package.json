@@ -80,7 +80,7 @@
     }
   },
   "optionalDependencies": {
-    "@rollup/rollup-linux-x64-gnu": "4.66.0"
+    "@rollup/rollup-linux-x64-gnu": "5.2.1"
   },
   "packageManager": "npm@10.9.2"
 }
